@@ -3,6 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>
+    (function(){
+      try {
+        if (localStorage.getItem('kopirute_theme_v1') !== 'light') {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (_) {
+        document.documentElement.classList.add('dark');
+      }
+    })();
+  </script>
   <title>KopiRute Analytics · Location Intelligence Gerobak Kopi (TOPSIS)</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 48 48%27%3E%3Crect width=%2748%27 height=%2748%27 rx=%2712%27 fill=%27%231F1510%27/%3E%3Cpath d=%27M21.5 18.5C18.5 15.2 25.5 12.2 22 8%27 stroke=%27%23F0A85C%27 stroke-width=%273%27 stroke-linecap=%27round%27 fill=%27none%27/%3E%3Cpath d=%27M27.5 17.5C25 14.8 30.8 12.4 28 9%27 stroke=%27%23F0A85C%27 stroke-width=%272.4%27 stroke-linecap=%27round%27 fill=%27none%27 opacity=%270.85%27/%3E%3Cpath d=%27M12.5 22.5H31.5V28.5C31.5 33.47 27.47 37.5 22.5 37.5H21.5C16.53 37.5 12.5 33.47 12.5 28.5V22.5Z%27 stroke=%27%23F8F1E7%27 stroke-width=%273%27 stroke-linejoin=%27round%27 fill=%27none%27/%3E%3Cpath d=%27M31.5 24.5H34.2C36.6 24.5 38.2 26.2 38.2 28.4C38.2 30.6 36.6 32.3 34.2 32.3H31.3%27 stroke=%27%23F8F1E7%27 stroke-width=%273%27 stroke-linecap=%27round%27 fill=%27none%27/%3E%3Cpath d=%27M9.5 41.2C15.5 43.2 29.5 43.2 36.5 40.6%27 stroke=%27%23E09349%27 stroke-width=%273%27 stroke-linecap=%27round%27 fill=%27none%27/%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
