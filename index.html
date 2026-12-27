@@ -9,7 +9,7 @@
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap');
     :root {
       --bg-main: #FAF7F2;
       --bg-header: rgba(250, 247, 242, 0.90);
@@ -59,7 +59,15 @@
       background-image: radial-gradient(ellipse at top right, rgba(198, 125, 59, 0.10), transparent 55%),
                         radial-gradient(ellipse at bottom left, rgba(198, 125, 59, 0.06), transparent 50%);
     }
-    .tabular-nums { font-variant-numeric: tabular-nums; }
+    h1, h2, h3, .font-display {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      letter-spacing: -0.02em;
+    }
+    .tabular-nums {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
     .theme-header {
       background-color: var(--bg-header);
       border-color: var(--border-main);
@@ -140,10 +148,66 @@
     }
     .modal-pop { animation: modalPop 0.22s cubic-bezier(0.22, 1, 0.36, 1); }
     .glass-panel {
-      background: rgba(255, 255, 255, 0.12);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      background: rgba(255, 255, 255, 0.11);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
       border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .hero-float { animation: floatSlow 6s ease-in-out infinite; }
+    @keyframes rowFadeIn {
+      from { opacity: 0; transform: translateX(-8px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    .row-cascade { animation: rowFadeIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    @keyframes shimmerSweep {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(220%); }
+    }
+    .bar-shimmer {
+      position: relative;
+      overflow: hidden;
+    }
+    .bar-shimmer::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      width: 45%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.45), transparent);
+      animation: shimmerSweep 2.6s ease-in-out infinite;
+    }
+    .reveal-card {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.52s cubic-bezier(0.22, 1, 0.36, 1), transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal-card.revealed {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .coffee-card-hover:hover .kpi-icon {
+      transform: scale(1.12) rotate(-4deg);
+    }
+    .kpi-icon {
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .theme-spin {
+      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #topProgressBar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 2.5px;
+      width: 0%;
+      z-index: 60;
+      background: linear-gradient(90deg, #C67D3B, #FAD7A0, #E09349);
+      box-shadow: 0 0 10px rgba(224, 147, 73, 0.7);
+      transition: width 0.32s ease, opacity 0.3s ease;
+      pointer-events: none;
     }
   </style>
   <meta name="theme-color" content="#120D0A" />
@@ -151,6 +215,7 @@
   <link rel="icon" type="image/png" href="icon-192.png" />
 </head>
 <body class="min-h-screen flex flex-col">
+  <div id="topProgressBar" style="opacity:0"></div>
 
   <!-- Sticky Header -->
   <header class="sticky top-0 z-30 theme-header backdrop-blur-md border-b">
@@ -266,7 +331,7 @@
           </div>
 
           <!-- Floating Glassmorphic Winner Card -->
-          <div class="glass-panel rounded-2xl p-4 sm:p-5 lg:w-72 shrink-0 text-white space-y-2.5 shadow-2xl">
+          <div class="glass-panel hero-float rounded-2xl p-4 sm:p-5 lg:w-72 shrink-0 text-white space-y-2.5 shadow-2xl">
             <div class="flex items-center justify-between">
               <span class="text-[10px] font-bold uppercase tracking-widest text-[#FAD7A0]">Rekomendasi Utama</span>
               <span class="px-2 py-0.5 rounded-full bg-gradient-to-r from-[#C67D3B] to-[#E09349] text-[10px] font-extrabold text-white shadow-sm">RANK #1</span>
@@ -292,7 +357,7 @@
       <!-- KPI Summary Cards -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="coffee-card coffee-card-hover p-4 flex items-center gap-3.5 border-l-4 border-l-[#C67D3B]">
-          <div class="w-11 h-11 rounded-xl bg-amber-500/15 text-[#C67D3B] flex items-center justify-center shrink-0">
+          <div class="kpi-icon w-11 h-11 rounded-xl bg-amber-500/15 text-[#C67D3B] flex items-center justify-center shrink-0">
             <i data-lucide="trophy" class="w-5 h-5"></i>
           </div>
           <div class="min-w-0">
@@ -302,7 +367,7 @@
           </div>
         </div>
         <div class="coffee-card coffee-card-hover p-4 flex items-center gap-3.5">
-          <div class="w-11 h-11 rounded-xl theme-subtle text-[#C67D3B] flex items-center justify-center shrink-0">
+          <div class="kpi-icon w-11 h-11 rounded-xl theme-subtle text-[#C67D3B] flex items-center justify-center shrink-0">
             <i data-lucide="map-pin" class="w-5 h-5"></i>
           </div>
           <div>
@@ -312,7 +377,7 @@
           </div>
         </div>
         <div class="coffee-card coffee-card-hover p-4 flex items-center gap-3.5">
-          <div class="w-11 h-11 rounded-xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center shrink-0">
+          <div class="kpi-icon w-11 h-11 rounded-xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center shrink-0">
             <i data-lucide="list-checks" class="w-5 h-5"></i>
           </div>
           <div>
@@ -322,7 +387,7 @@
           </div>
         </div>
         <div class="coffee-card coffee-card-hover p-4 flex items-center gap-3.5">
-          <div class="w-11 h-11 rounded-xl bg-rose-500/15 text-rose-500 flex items-center justify-center shrink-0">
+          <div class="kpi-icon w-11 h-11 rounded-xl bg-rose-500/15 text-rose-500 flex items-center justify-center shrink-0">
             <i data-lucide="scale" class="w-5 h-5"></i>
           </div>
           <div>
@@ -335,7 +400,7 @@
 
       <!-- Charts Grid -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <div class="coffee-card p-5">
+        <div class="coffee-card reveal-card p-5">
           <div class="flex items-center justify-between mb-3">
             <div>
               <h2 class="text-sm font-bold theme-text">Grafik Nilai Preferensi (Vᵢ)</h2>
@@ -348,7 +413,7 @@
           </div>
         </div>
 
-        <div class="coffee-card p-5">
+        <div class="coffee-card reveal-card p-5" style="transition-delay:80ms">
           <div class="flex items-center justify-between mb-3">
             <div>
               <h2 class="text-sm font-bold theme-text">Perbandingan Jarak Ideal (D⁺ vs D⁻)</h2>
@@ -364,7 +429,7 @@
 
       <!-- Ranking Table + Interpretation -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        <div class="coffee-card p-5 lg:col-span-2">
+        <div class="coffee-card reveal-card p-5 lg:col-span-2">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
             <div>
               <h2 class="text-sm font-bold theme-text">Peringkat Lokasi Strategis</h2>
@@ -378,9 +443,9 @@
                 <tr class="border-b theme-border theme-text-muted text-[11px] uppercase tracking-wider">
                   <th class="py-2.5 px-3">Rank</th>
                   <th class="py-2.5 px-3">Alternatif Lokasi</th>
-                  <th class="py-2.5 px-3 text-right">D⁺</th>
-                  <th class="py-2.5 px-3 text-right">D⁻</th>
-                  <th class="py-2.5 px-3 min-w-[140px]">Preferensi (Vᵢ)</th>
+                  <th class="py-2.5 px-3 text-right">D<sup>+</sup></th>
+                  <th class="py-2.5 px-3 text-right">D<sup>−</sup></th>
+                  <th class="py-2.5 px-3 min-w-[150px]">Preferensi (V<sub>i</sub>)</th>
                 </tr>
               </thead>
               <tbody id="dashboardRankingBody" class="divide-y theme-divide tabular-nums"></tbody>
@@ -388,7 +453,7 @@
           </div>
         </div>
 
-        <div class="coffee-card p-5 flex flex-col justify-between">
+        <div class="coffee-card reveal-card p-5 flex flex-col justify-between" style="transition-delay:90ms">
           <div class="space-y-3">
             <div class="flex items-center gap-2">
               <div class="w-8 h-8 rounded-lg bg-[#C67D3B] text-white flex items-center justify-center shadow-sm">
@@ -874,7 +939,7 @@
           ? 'bg-amber-500/20 text-[#E09349] border border-[#E09349]/40 font-extrabold'
           : 'theme-subtle theme-text-sec font-semibold';
         return `
-          <tr class="${isFirst ? 'theme-row-winner' : 'theme-row'} transition">
+          <tr class="row-cascade ${isFirst ? 'theme-row-winner' : 'theme-row'} transition" style="animation-delay: ${item.rank * 55}ms">
             <td class="py-3 px-3">
               <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg text-xs ${badgeClass}">#${item.rank}</span>
             </td>
@@ -890,7 +955,7 @@
                 <span class="text-[10px] theme-text-muted">${pct}%</span>
               </div>
               <div class="w-full h-1.5 rounded-full theme-subtle overflow-hidden">
-                <div class="bar-fill h-full rounded-full ${isFirst ? 'bg-gradient-to-r from-[#C67D3B] to-[#FAD7A0]' : 'bg-[#8C6245]'}" style="width: ${pct}%"></div>
+                <div class="bar-fill h-full rounded-full ${isFirst ? 'bar-shimmer bg-gradient-to-r from-[#C67D3B] via-[#E8A65D] to-[#FAD7A0]' : 'bg-[#8C6245]'}" style="width: ${pct}%"></div>
               </div>
             </td>
           </tr>
@@ -1600,9 +1665,61 @@
       showToast('File CSV hasil TOPSIS berhasil diunduh.');
     });
 
+    function flashProgressBar() {
+      const bar = document.getElementById('topProgressBar');
+      if (!bar) return;
+      bar.style.transition = 'none';
+      bar.style.width = '0%';
+      bar.style.opacity = '1';
+      requestAnimationFrame(() => {
+        bar.style.transition = 'width 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease';
+        bar.style.width = '100%';
+        setTimeout(() => { bar.style.opacity = '0'; }, 360);
+      });
+    }
+
+    function initScrollReveal() {
+      const els = document.querySelectorAll('.reveal-card');
+      if (!('IntersectionObserver' in window)) {
+        els.forEach(el => el.classList.add('revealed'));
+        return;
+      }
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('revealed');
+            io.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.08 });
+      els.forEach(el => {
+        const rect = el.getBoundingClientRect();
+        if (rect.top < window.innerHeight) el.classList.add('revealed');
+        else io.observe(el);
+      });
+    }
+
+    // Hook progress bar into tab switching & recalculate
+    const _origSwitchTab = switchTab;
+    switchTab = function(tabName) {
+      flashProgressBar();
+      _origSwitchTab(tabName);
+      setTimeout(initScrollReveal, 40);
+    };
+
+    document.getElementById('btnThemeToggle').addEventListener('click', () => {
+      const btn = document.getElementById('btnThemeToggle');
+      btn.style.transform = 'rotate(180deg)';
+      setTimeout(() => { btn.style.transform = 'rotate(0deg)'; }, 320);
+    });
+
+    document.getElementById('btnRunAnalysis').addEventListener('click', flashProgressBar);
+
     // Initial boot
     applyTheme(isDark, false);
     renderAll(true);
+    flashProgressBar();
+    setTimeout(initScrollReveal, 60);
   </script>
   <script>
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
