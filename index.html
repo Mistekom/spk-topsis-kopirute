@@ -709,9 +709,7 @@
             </div>
             <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-amber-500/15 text-[#C67D3B]">Skor Akhir</span>
           </div>
-          <div id="chartPrefWrap" class="relative h-72 w-full" style="height:288px;min-height:260px;">
-            <canvas id="chartPreference"></canvas>
-          </div>
+          <div id="chartPrefWrap" class="w-full pt-1"></div>
         </div>
 
         <div class="coffee-card reveal-card p-5" style="transition-delay:80ms">
@@ -722,9 +720,7 @@
             </div>
             <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full theme-subtle theme-text-sec">Euclidean Distance</span>
           </div>
-          <div id="chartDistWrap" class="relative h-72 w-full" style="height:288px;min-height:260px;">
-            <canvas id="chartDistance"></canvas>
-          </div>
+          <div id="chartDistWrap" class="w-full pt-1"></div>
         </div>
       </div>
 
@@ -1424,129 +1420,93 @@
         : { grid: '#E2D2BE', text: '#2B180E', muted: '#7A5942', barAlt: '#6B4229', barPos: '#3B2314' };
     }
 
-    function renderFallbackCharts(res) {
-      const prefWrap = document.getElementById('chartPrefWrap');
-      const distWrap = document.getElementById('chartDistWrap');
-      if (prefWrap) {
-        prefWrap.style.height = 'auto';
-        prefWrap.innerHTML = `<div class="space-y-3 py-1">` + res.ranked.map((r, i) => {
-          const pct = Math.max(4, Math.min(100, Math.round(r.pref * 100)));
-          const barCol = i === 0 ? 'bg-gradient-to-r from-[#C67D3B] to-[#F0A85C]' : 'bg-[#6E4B35]';
-          return `<div>
-            <div class="flex items-center justify-between text-xs mb-1 gap-2">
-              <span class="font-semibold theme-text truncate">${r.id} · ${escapeHtml(r.name)}</span>
-              <span class="font-mono font-bold ${i === 0 ? 'text-[#E09349]' : 'theme-text-sec'} shrink-0">${r.pref.toFixed(4)}</span>
-            </div>
-            <div class="w-full h-3.5 rounded-full theme-subtle overflow-hidden">
-              <div class="h-full rounded-full ${barCol} transition-all duration-500" style="width:${pct}%"></div>
-            </div>
-          </div>`;
-        }).join('') + `</div>`;
-      }
-      if (distWrap) {
-        const maxD = Math.max(0.01, ...res.results.flatMap(r => [r.dPos, r.dNeg]));
-        distWrap.style.height = 'auto';
-        distWrap.innerHTML = `<div class="flex items-center justify-center gap-4 text-[11px] theme-text-sec mb-4">
-            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#5C4334] inline-block"></span> D⁺ (Ideal Positif)</span>
-            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#E09349] inline-block"></span> D⁻ (Ideal Negatif)</span>
-          </div>
-          <div class="grid grid-cols-6 gap-2 items-end h-52 pt-2 px-1">` + res.results.map(r => {
-            const hPos = Math.max(8, Math.round((r.dPos / maxD) * 100));
-            const hNeg = Math.max(8, Math.round((r.dNeg / maxD) * 100));
-            return `<div class="flex flex-col items-center h-full justify-end gap-1.5">
-              <div class="flex items-end gap-1 w-full justify-center h-40">
-                <div class="w-3.5 sm:w-4 rounded-t-md bg-[#5C4334]" style="height:${hPos}%" title="${r.id} D+: ${r.dPos.toFixed(4)}"></div>
-                <div class="w-3.5 sm:w-4 rounded-t-md bg-[#E09349]" style="height:${hNeg}%" title="${r.id} D-: ${r.dNeg.toFixed(4)}"></div>
-              </div>
-              <span class="text-[11px] font-bold theme-text font-mono">${r.id}</span>
-            </div>`;
-          }).join('') + `</div>`;
-      }
+    function escapeHtml(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
     }
 
     function renderDashboardCharts(res) {
-      if (typeof window.Chart === 'undefined') {
-        renderFallbackCharts(res);
-        return;
-      }
-      const c1 = document.getElementById('chartPreference');
-      const c2 = document.getElementById('chartDistance');
-      if (!c1 || !c2) {
-        renderFallbackCharts(res);
-        return;
-      }
-      try {
-        const pal = getChartPalette();
-        const isMobile = window.innerWidth < 640;
-        const prefLabels = res.ranked.map(r => {
-          if (!isMobile) return `${r.id} · ${r.name}`;
-          const shortName = r.name.length > 13 ? r.name.slice(0, 13) + '…' : r.name;
-          return `${r.id} · ${shortName}`;
-        });
+      const prefWrap = document.getElementById('chartPrefWrap');
+      const distWrap = document.getElementById('chartDistWrap');
 
-        const ctx1 = c1.getContext('2d');
-        if (chartPref) chartPref.destroy();
-        chartPref = new Chart(ctx1, {
-          type: 'bar',
-          data: {
-            labels: prefLabels,
-            datasets: [{
-              label: 'Nilai Preferensi (Vᵢ)',
-              data: res.ranked.map(r => Number(r.pref.toFixed(4))),
-              backgroundColor: res.ranked.map((r, i) => i === 0 ? '#E09349' : pal.barAlt),
-              borderRadius: 8,
-              barThickness: isMobile ? 16 : 22
-            }]
-          },
-          options: {
-            indexAxis: 'y',
-            responsive: true,
-            maintainAspectRatio: false,
-            animation: { duration: 550, easing: 'easeOutQuart' },
-            plugins: {
-              legend: { display: false },
-              tooltip: {
-                callbacks: {
-                  title: items => {
-                    const idx = items[0]?.dataIndex ?? 0;
-                    const item = res.ranked[idx];
-                    return item ? `${item.id} · ${item.name}` : '';
-                  },
-                  label: ctx => ` Preferensi Vᵢ: ${ctx.parsed.x.toFixed(4)}`
-                }
-              }
-            },
-            scales: {
-              x: { min: 0, max: 1, grid: { color: pal.grid }, ticks: { font: { size: isMobile ? 10 : 11 }, color: pal.muted } },
-              y: { grid: { display: false }, ticks: { font: { size: isMobile ? 10 : 11, weight: '600' }, color: pal.text } }
-            }
-          }
-        });
+      // 1. Horizontal Preference (Vi) Bar Chart — 100% native DOM (never blank on mobile!)
+      if (prefWrap) {
+        const rowsHtml = res.ranked.map((r, i) => {
+          const pct = Math.max(3, Math.min(100, (r.pref * 100)));
+          const isWin = i === 0;
+          const barStyle = isWin
+            ? 'background: linear-gradient(90deg, #C67D3B 0%, #E09349 55%, #F4B974 100%);'
+            : (isDark ? 'background: #6E4B35;' : 'background: #6B4229;');
+          const valColor = isWin ? 'color: #E09349;' : '';
+          return `
+            <div class="group">
+              <div class="flex items-center justify-between gap-2 text-xs mb-1">
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <span class="inline-flex items-center justify-center w-5 h-5 rounded-md text-[10px] font-bold font-mono shrink-0 ${isWin ? 'bg-[#E09349]/20 text-[#E09349] border border-[#E09349]/40' : 'theme-subtle theme-text-muted'}">#${r.rank}</span>
+                  <span class="font-semibold theme-text truncate">${r.id} · ${escapeHtml(r.name)}</span>
+                </div>
+                <span class="font-mono font-bold text-xs shrink-0 theme-text-sec" style="${valColor}">${r.pref.toFixed(4)}</span>
+              </div>
+              <div class="w-full h-3.5 rounded-full theme-subtle overflow-hidden">
+                <div class="h-full rounded-full transition-all duration-700 ease-out" style="width:${pct.toFixed(1)}%; ${barStyle}"></div>
+              </div>
+            </div>`;
+        }).join('');
 
-        const ctx2 = c2.getContext('2d');
-        if (chartDist) chartDist.destroy();
-        chartDist = new Chart(ctx2, {
-          type: 'bar',
-          data: {
-            labels: res.results.map(r => r.id),
-            datasets: [
-              { label: isMobile ? 'D⁺ (Positif)' : 'D⁺ (ke Ideal Positif)', data: res.results.map(r => Number(r.dPos.toFixed(4))), backgroundColor: pal.barPos, borderRadius: 6 },
-              { label: isMobile ? 'D⁻ (Negatif)' : 'D⁻ (ke Ideal Negatif)', data: res.results.map(r => Number(r.dNeg.toFixed(4))), backgroundColor: '#E09349', borderRadius: 6 }
-            ]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            animation: { duration: 550, easing: 'easeOutQuart' },
-            plugins: { legend: { position: 'top', labels: { font: { size: isMobile ? 10 : 11 }, color: pal.text, usePointStyle: true, boxWidth: 8 } } },
-            scales: {
-              y: { beginAtZero: true, grid: { color: pal.grid }, ticks: { font: { size: isMobile ? 10 : 11 }, color: pal.muted } },
-              x: { grid: { display: false }, ticks: { font: { size: 11, weight: '600' }, color: pal.text } }
-            }
-          }
-        });
-      } catch (err) {
-        renderFallbackCharts(res);
+        prefWrap.innerHTML = `
+          <div class="space-y-3.5">${rowsHtml}</div>
+          <div class="mt-4 pt-2 border-t theme-border flex justify-between text-[10px] font-mono theme-text-muted">
+            <span>0.00</span><span>0.25</span><span>0.50</span><span>0.75</span><span>1.00</span>
+          </div>`;
+      }
+
+      // 2. Grouped Vertical Distance (D+ vs D-) Column Chart — 100% native DOM/Flex (never blank on mobile!)
+      if (distWrap) {
+        const maxVal = Math.max(0.05, ...res.results.flatMap(r => [r.dPos, r.dNeg]));
+        const ceilVal = Math.ceil(maxVal * 20) / 20; // clean rounded top tick (e.g. 0.15)
+        const dPosColor = isDark ? '#6B4E3D' : '#3B2314';
+        const dNegColor = '#E09349';
+        const colsCount = Math.max(1, res.results.length);
+
+        const colsHtml = res.results.map(r => {
+          const hPos = Math.max(6, Math.round((r.dPos / ceilVal) * 100));
+          const hNeg = Math.max(6, Math.round((r.dNeg / ceilVal) * 100));
+          return `
+            <div class="flex flex-col items-center justify-end h-full min-w-0 group" title="${r.id} · ${escapeHtml(r.name)}&#10;D⁺: ${r.dPos.toFixed(4)} | D⁻: ${r.dNeg.toFixed(4)}">
+              <div class="w-full flex items-end justify-center gap-1 sm:gap-1.5 h-44 px-0.5">
+                <div class="flex flex-col items-center justify-end h-full flex-1 max-w-[22px]">
+                  <span class="text-[9px] font-mono theme-text-muted mb-1 hidden sm:block">${r.dPos.toFixed(2)}</span>
+                  <div class="w-full rounded-t-md transition-all duration-700 ease-out" style="height:${hPos}%; background:${dPosColor};"></div>
+                </div>
+                <div class="flex flex-col items-center justify-end h-full flex-1 max-w-[22px]">
+                  <span class="text-[9px] font-mono font-semibold text-[#E09349] mb-1 hidden sm:block">${r.dNeg.toFixed(2)}</span>
+                  <div class="w-full rounded-t-md transition-all duration-700 ease-out" style="height:${hNeg}%; background:${dNegColor};"></div>
+                </div>
+              </div>
+              <div class="mt-2 text-[11px] font-bold font-mono theme-text">${r.id}</div>
+            </div>`;
+        }).join('');
+
+        distWrap.innerHTML = `
+          <div class="flex flex-wrap items-center justify-center gap-4 text-[11px] theme-text-sec mb-3">
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background:${dPosColor}"></span> D⁺ (ke Ideal Positif)</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background:${dNegColor}"></span> D⁻ (ke Ideal Negatif)</span>
+          </div>
+          <div class="relative pt-2 pb-1">
+            <!-- Horizontal guide lines -->
+            <div class="absolute inset-x-0 top-2 bottom-7 flex flex-col justify-between pointer-events-none">
+              <div class="border-t border-dashed theme-border relative"><span class="absolute -top-2.5 left-0 text-[9px] font-mono theme-text-muted">${ceilVal.toFixed(2)}</span></div>
+              <div class="border-t border-dashed theme-border relative"><span class="absolute -top-2.5 left-0 text-[9px] font-mono theme-text-muted">${(ceilVal / 2).toFixed(2)}</span></div>
+              <div class="border-t theme-border relative"><span class="absolute -top-2.5 left-0 text-[9px] font-mono theme-text-muted">0.00</span></div>
+            </div>
+            <div class="relative z-10 grid gap-2 sm:gap-3 items-end pl-7 pr-1" style="grid-template-columns: repeat(${colsCount}, minmax(0, 1fr));">
+              ${colsHtml}
+            </div>
+          </div>`;
       }
     }
 
@@ -2713,13 +2673,7 @@
     window.addEventListener('DOMContentLoaded', () => {
       if (window.lucide) lucide.createIcons();
     });
-    let _resizeTimer = null;
-    window.addEventListener('resize', () => {
-      clearTimeout(_resizeTimer);
-      _resizeTimer = setTimeout(() => { try { renderAll(false); } catch (_) {} }, 180);
-    });
     window.addEventListener('load', () => {
-      try { renderAll(false); } catch (_) {}
       if (window.lucide) lucide.createIcons();
       updateSlidingPill();
       initScrollReveal();
