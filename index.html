@@ -4,30 +4,38 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>KopiRute Analytics · Location Intelligence Gerobak Kopi (TOPSIS)</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 48 48%27%3E%3Crect width=%2748%27 height=%2748%27 rx=%2712%27 fill=%27%231F1510%27/%3E%3Cpath d=%27M21.5 18.5C18.5 15.2 25.5 12.2 22 8%27 stroke=%27%23F0A85C%27 stroke-width=%273%27 stroke-linecap=%27round%27 fill=%27none%27/%3E%3Cpath d=%27M27.5 17.5C25 14.8 30.8 12.4 28 9%27 stroke=%27%23F0A85C%27 stroke-width=%272.4%27 stroke-linecap=%27round%27 fill=%27none%27 opacity=%270.85%27/%3E%3Cpath d=%27M12.5 22.5H31.5V28.5C31.5 33.47 27.47 37.5 22.5 37.5H21.5C16.53 37.5 12.5 33.47 12.5 28.5V22.5Z%27 stroke=%27%23F8F1E7%27 stroke-width=%273%27 stroke-linejoin=%27round%27 fill=%27none%27/%3E%3Cpath d=%27M31.5 24.5H34.2C36.6 24.5 38.2 26.2 38.2 28.4C38.2 30.6 36.6 32.3 34.2 32.3H31.3%27 stroke=%27%23F8F1E7%27 stroke-width=%273%27 stroke-linecap=%27round%27 fill=%27none%27/%3E%3Cpath d=%27M9.5 41.2C15.5 43.2 29.5 43.2 36.5 40.6%27 stroke=%27%23E09349%27 stroke-width=%273%27 stroke-linecap=%27round%27 fill=%27none%27/%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+  <script defer src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap');
     :root {
-      --bg-main: #FAF7F2;
-      --bg-header: rgba(250, 247, 242, 0.90);
-      --bg-surface: #FFFFFF;
-      --bg-subtle: #F2EAE0;
-      --bg-tint: #FAF7F2;
-      --bg-hover: #F7F1E8;
-      --bg-input: #FFFFFF;
-      --border-main: #E7DDD0;
-      --text-primary: #23140C;
-      --text-secondary: #5A4438;
-      --text-muted: #7A6356;
-      --accent: #C67D3B;
-      --accent-soft: #FEF3C7;
-      --accent-text: #92400E;
-      --card-shadow: 0 4px 20px rgba(35, 20, 12, 0.05);
-      --card-shadow-hover: 0 14px 30px rgba(35, 20, 12, 0.10);
-      --row-winner: #FFFDF5;
+      --bg-main: #EFE4D4;
+      --bg-header: rgba(239, 228, 212, 0.90);
+      --bg-surface: #FBF6EE;
+      --bg-subtle: #E4D4BE;
+      --bg-tint: #F4EADC;
+      --bg-hover: #E9DAC6;
+      --bg-input: #FFFDF9;
+      --border-main: #D7C2A8;
+      --text-primary: #2B180E;
+      --text-secondary: #5C3D28;
+      --text-muted: #7A5942;
+      --accent: #B86B2B;
+      --accent-soft: #F6E2C4;
+      --accent-text: #8A4614;
+      --card-shadow: 0 6px 22px rgba(43, 24, 14, 0.08);
+      --card-shadow-hover: 0 14px 30px rgba(43, 24, 14, 0.14);
+      --row-winner: #FBF0D9;
+      --logo-bg-start: #FBF6EE;
+      --logo-bg-end: #E6D3BA;
+      --logo-border: rgba(184, 107, 43, 0.48);
+      --logo-cup: #2B180E;
+      --logo-steam: #B86B2B;
+      --logo-saucer: #9C531B;
     }
     html.dark {
       --bg-main: #120D0A;
@@ -47,10 +55,18 @@
       --card-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
       --card-shadow-hover: 0 16px 34px rgba(0, 0, 0, 0.50);
       --row-winner: rgba(224, 147, 73, 0.10);
+      --logo-bg-start: #2A1D16;
+      --logo-bg-end: #17100C;
+      --logo-border: rgba(224, 147, 73, 0.45);
+      --logo-cup: #F8F1E7;
+      --logo-steam: #F0A85C;
+      --logo-saucer: #E09349;
     }
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       background-color: var(--bg-main);
+      background-image: radial-gradient(ellipse at top right, rgba(184, 107, 43, 0.12), transparent 52%),
+                        radial-gradient(ellipse at bottom left, rgba(138, 70, 20, 0.08), transparent 50%);
       color: var(--text-primary);
       overflow-x: hidden;
       transition: background-color 0.28s ease, color 0.28s ease;
@@ -72,6 +88,116 @@
       background-color: var(--bg-header);
       border-color: var(--border-main);
     }
+    .brand-logo-badge {
+      background: linear-gradient(145deg, var(--logo-bg-start), var(--logo-bg-end));
+      border: 1.5px solid var(--logo-border);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    }
+    html.dark .brand-logo-badge {
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+    .brand-logo-cup { stroke: var(--logo-cup); }
+    .brand-logo-cup-fill { fill: var(--logo-cup); }
+    .brand-logo-steam { stroke: var(--logo-steam); }
+    .brand-logo-saucer { stroke: var(--logo-saucer); }
+    /* Ambient Floating Coffee SVGs (subtle & professional) */
+    .ambient-coffee-layer {
+      transition: opacity 0.4s ease;
+    }
+    .ambient-coffee-layer.ambient-hidden {
+      opacity: 0 !important;
+      visibility: hidden;
+    }
+    .ambient-icon {
+      position: absolute;
+      color: #7A441D;
+      opacity: 0.17;
+      will-change: transform;
+      filter: drop-shadow(0 6px 18px rgba(140, 78, 31, 0.16));
+    }
+    html.dark .ambient-icon {
+      color: var(--accent);
+      opacity: 0.14;
+      filter: drop-shadow(0 6px 22px rgba(224, 147, 73, 0.18));
+    }
+    @keyframes floatAmbientA {
+      0%   { transform: translate3d(0, 0px, 0) rotate(-4deg); }
+      50%  { transform: translate3d(10px, -18px, 0) rotate(5deg); }
+      100% { transform: translate3d(-6px, 8px, 0) rotate(-3deg); }
+    }
+    @keyframes floatAmbientB {
+      0%   { transform: translate3d(0, 0px, 0) rotate(6deg); }
+      50%  { transform: translate3d(-12px, -14px, 0) rotate(-5deg); }
+      100% { transform: translate3d(8px, 10px, 0) rotate(4deg); }
+    }
+    @keyframes floatAmbientC {
+      0%   { transform: translate3d(0, 0px, 0) rotate(0deg) scale(1); }
+      50%  { transform: translate3d(8px, 16px, 0) rotate(8deg) scale(1.04); }
+      100% { transform: translate3d(-8px, -10px, 0) rotate(-6deg) scale(0.98); }
+    }
+    .float-a { animation: floatAmbientA 18s ease-in-out infinite alternate; }
+    .float-b { animation: floatAmbientB 22s ease-in-out infinite alternate; }
+    .float-c { animation: floatAmbientC 26s ease-in-out infinite alternate; }
+    @media (prefers-reduced-motion: reduce) {
+      .float-a, .float-b, .float-c { animation: none !important; }
+    }
+    /* Cinematic Professional Splash Intro */
+    #splashScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background-color: var(--bg-main);
+      background-image: radial-gradient(circle at 50% 42%, rgba(184, 107, 43, 0.28), rgba(232, 214, 190, 0.72) 54%, transparent 82%);
+      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.65s;
+    }
+    html.dark #splashScreen {
+      background-image: radial-gradient(circle at 50% 42%, rgba(224, 147, 73, 0.20), transparent 60%);
+    }
+    #splashScreen.splash-done {
+      opacity: 0;
+      transform: scale(1.03);
+      visibility: hidden;
+      pointer-events: none;
+    }
+    @keyframes splashLogoIn {
+      0%   { opacity: 0; transform: scale(0.72) translateY(14px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @keyframes splashTextIn {
+      0%   { opacity: 0; transform: translateY(14px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes splashRipple {
+      0%   { transform: scale(0.78); opacity: 0.72; }
+      100% { transform: scale(1.75); opacity: 0; }
+    }
+    @keyframes splashGlowPulse {
+      0%   { transform: scale(0.88); opacity: 0.45; }
+      50%  { transform: scale(1.16); opacity: 0.78; }
+      100% { transform: scale(0.92); opacity: 0.48; }
+    }
+    @keyframes splashBarFill {
+      0%   { transform: scaleX(0); }
+      100% { transform: scaleX(1); }
+    }
+    @keyframes splashSteamRise {
+      0%   { stroke-dashoffset: 26; opacity: 0; transform: translateY(3px); }
+      30%  { opacity: 1; }
+      100% { stroke-dashoffset: 0; opacity: 1; transform: translateY(-1px); }
+    }
+    .splash-logo-wrap { animation: splashLogoIn 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .splash-text-wrap { opacity: 0; animation: splashTextIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.35s forwards; }
+    .splash-glow      { animation: splashGlowPulse 2.2s ease-in-out infinite; }
+    .splash-ripple    { animation: splashRipple 1.9s cubic-bezier(0.22, 1, 0.36, 1) 0.2s infinite; }
+    .splash-bar-track { background: #DAC6AC; }
+    html.dark .splash-bar-track { background: #2A1F18; }
+    .splash-bar-fill  { transform-origin: left center; animation: splashBarFill 2.2s cubic-bezier(0.4, 0, 0.2, 1) 0.25s forwards; transform: scaleX(0); background: linear-gradient(90deg, #8C4E1F, #C67D3B, #E09349); }
+    html.dark .splash-bar-fill { background: linear-gradient(90deg, #C67D3B, #E09349, #FAD7A0); }
+    .splash-steam     { stroke-dasharray: 26; stroke-dashoffset: 26; animation: splashSteamRise 1.15s ease-out 0.35s forwards; }
     .coffee-card {
       background: var(--bg-surface);
       border: 1px solid var(--border-main);
@@ -188,6 +314,12 @@
       opacity: 1;
       transform: translateY(0);
     }
+    @media (max-width: 768px) {
+      .reveal-card {
+        opacity: 1 !important;
+        transform: none !important;
+      }
+    }
     .coffee-card-hover:hover .kpi-icon {
       transform: scale(1.12) rotate(-4deg);
     }
@@ -196,6 +328,37 @@
     }
     .theme-spin {
       transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #desktopNav { position: relative; }
+    #navSlidingPill {
+      position: absolute;
+      top: 4px;
+      bottom: 4px;
+      left: 4px;
+      border-radius: 0.5rem;
+      background: linear-gradient(135deg, #C67D3B 0%, #9E5922 100%);
+      box-shadow: 0 4px 14px rgba(198, 125, 59, 0.35);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), width 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+      z-index: 0;
+    }
+    #desktopNav .nav-btn { position: relative; z-index: 1; background: transparent !important; box-shadow: none !important; }
+    #desktopNav .nav-btn.active { color: #FFFFFF; }
+    .drawer-panel {
+      transform: translateX(100%);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .drawer-open .drawer-panel {
+      transform: translateX(0%);
+    }
+    .scenario-pill {
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .scenario-pill.active {
+      background: linear-gradient(135deg, #C67D3B 0%, #A65E24 100%);
+      color: #FFFFFF;
+      border-color: transparent;
+      box-shadow: 0 4px 12px rgba(198, 125, 59, 0.3);
     }
     #topProgressBar {
       position: fixed;
@@ -210,34 +373,125 @@
       pointer-events: none;
     }
   </style>
+  <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#120D0A" />
-  <link rel="manifest" href="manifest.json" />
-  <link rel="icon" type="image/png" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
 </head>
 <body class="min-h-screen flex flex-col">
+  <!-- Splash Screen Intro -->
+  <div id="splashScreen" role="status" aria-label="Memuat KopiRute">
+    <div class="relative flex flex-col items-center">
+      <!-- Visible expanding caramel ring + ambient glow (sharp in both Light & Dark) -->
+      <div class="splash-ripple absolute top-0 w-20 h-20 rounded-3xl border-2 border-[#C67D3B]/55 pointer-events-none"></div>
+      <div class="splash-glow absolute -top-6 w-36 h-36 rounded-full bg-[#C67D3B]/30 blur-2xl pointer-events-none"></div>
+      <!-- Animated Java-style KopiRute Logo -->
+      <div class="splash-logo-wrap brand-logo-badge relative w-20 h-20 rounded-3xl flex items-center justify-center shadow-2xl">
+        <svg viewBox="0 0 48 48" class="w-14 h-14 overflow-visible" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M21.5 18.5C18.5 15.2 25.5 12.2 22 8" class="brand-logo-steam splash-steam" stroke-width="2.8" stroke-linecap="round"/>
+          <path d="M27.5 17.5C25 14.8 30.8 12.4 28 9" class="brand-logo-steam splash-steam" stroke-width="2.4" stroke-linecap="round" style="animation-delay:0.55s"/>
+          <path d="M12.5 22.5H31.5V28.5C31.5 33.47 27.47 37.5 22.5 37.5H21.5C16.53 37.5 12.5 33.47 12.5 28.5V22.5Z" class="brand-logo-cup" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M31.5 24.5H34.2C36.6 24.5 38.2 26.2 38.2 28.4C38.2 30.6 36.6 32.3 34.2 32.3H31.3" class="brand-logo-cup" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M9.5 41.2C15.5 43.2 29.5 43.2 36.5 40.6" class="brand-logo-saucer" stroke-width="2.9" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <!-- Brand Title & Loading Bar -->
+      <div class="splash-text-wrap mt-6 flex flex-col items-center text-center">
+        <div class="flex items-center gap-2.5">
+          <span class="font-display font-extrabold text-2xl tracking-tight theme-text">KopiRute</span>
+          <span class="text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-md border border-[#C67D3B]/50 bg-[#C67D3B]/15 text-[#B45309] dark:text-[#E09349]">TOPSIS</span>
+        </div>
+        <p class="mt-1.5 text-xs font-medium theme-text-muted">Menyiapkan mesin analisis lokasi...</p>
+        <div class="splash-bar-track mt-4 w-48 h-1.5 rounded-full overflow-hidden">
+          <div id="splashBarFill" class="splash-bar-fill h-full w-full rounded-full"></div>
+        </div>
+      </div>
+    </div>
+  </div>
   <div id="topProgressBar" style="opacity:0"></div>
+
+  <script>setTimeout(function(){var s=document.getElementById('splashScreen');if(s)s.classList.add('splash-done');},4200);</script>
+  <!-- Ambient Floating Coffee & Route SVG Background -->
+  <div id="ambientCoffeeBg" class="ambient-coffee-layer fixed inset-0 z-0 pointer-events-none overflow-hidden select-none" aria-hidden="true">
+    <!-- 1. Top-Left Java Coffee Cup -->
+    <svg class="ambient-icon float-a w-20 h-20 sm:w-24 sm:h-24 top-[11%] left-[1.5%]" style="animation-delay:-2s" viewBox="0 0 48 48" fill="none">
+      <path d="M21.5 18.5C18.5 15.2 25.5 12.2 22 8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      <path d="M27.5 17.5C25 14.8 30.8 12.4 28 9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" opacity="0.75"/>
+      <path d="M12.5 22.5H31.5V28.5C31.5 33.47 27.47 37.5 22.5 37.5H21.5C16.53 37.5 12.5 33.47 12.5 28.5V22.5Z" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/>
+      <path d="M31.5 24.5H34.2C36.6 24.5 38.2 26.2 38.2 28.4C38.2 30.6 36.6 32.3 34.2 32.3H31.3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      <path d="M9.5 41.2C15.5 43.2 29.5 43.2 36.5 40.6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+    <!-- 2. Top-Right Roasted Coffee Bean -->
+    <svg class="ambient-icon float-b w-16 h-16 sm:w-20 sm:h-20 top-[14%] right-[2%]" style="animation-delay:-6s" viewBox="0 0 48 48" fill="none">
+      <ellipse cx="24" cy="24" rx="13" ry="18" transform="rotate(28 24 24)" stroke="currentColor" stroke-width="2.2"/>
+      <path d="M30 9.5C22 17 26 31 18 38.5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
+    </svg>
+    <!-- 3. Mid-Left Coffee Bean Pair -->
+    <svg class="ambient-icon float-c w-14 h-14 sm:w-18 sm:h-18 top-[46%] left-[2.5%]" style="animation-delay:-10s" viewBox="0 0 48 48" fill="none">
+      <ellipse cx="18" cy="22" rx="9" ry="13" transform="rotate(-22 18 22)" stroke="currentColor" stroke-width="2"/>
+      <path d="M14 11C19 18 17 26 22 33" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+      <ellipse cx="32" cy="31" rx="7.5" ry="10.5" transform="rotate(35 32 31)" stroke="currentColor" stroke-width="1.8" opacity="0.8"/>
+      <path d="M36 22.5C31 27.5 33 34 28 39.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" opacity="0.8"/>
+    </svg>
+    <!-- 4. Mid-Right Location Pin + Steam -->
+    <svg class="ambient-icon float-a w-20 h-20 sm:w-24 sm:h-24 top-[48%] right-[1.8%]" style="animation-delay:-4s" viewBox="0 0 48 48" fill="none">
+      <path d="M24 42C24 42 36 31.2 36 21C36 14.37 30.63 9 24 9C17.37 9 12 14.37 12 21C12 31.2 24 42 24 42Z" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/>
+      <circle cx="24" cy="20.5" r="4.5" stroke="currentColor" stroke-width="2"/>
+      <path d="M18 43.5C21.5 44.5 26.5 44.5 30 43.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" opacity="0.7"/>
+    </svg>
+    <!-- 5. Bottom-Left Pour-Over Carafe -->
+    <svg class="ambient-icon float-b w-16 h-16 sm:w-20 sm:h-20 bottom-[12%] left-[3%]" style="animation-delay:-8s" viewBox="0 0 48 48" fill="none">
+      <path d="M17 14H31L27 22H21L17 14Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M21 22L15 36C14.3 37.6 15.5 39.5 17.3 39.5H30.7C32.5 39.5 33.7 37.6 33 36L27 22" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M24 7C22.5 9 25.5 10.5 24 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M17.5 33.5H30.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity="0.7"/>
+    </svg>
+    <!-- 6. Bottom-Right Java Coffee Cup -->
+    <svg class="ambient-icon float-c w-20 h-20 sm:w-24 sm:h-24 bottom-[9%] right-[2.5%]" style="animation-delay:-14s" viewBox="0 0 48 48" fill="none">
+      <path d="M21.5 18.5C18.5 15.2 25.5 12.2 22 8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      <path d="M12.5 22.5H31.5V28.5C31.5 33.47 27.47 37.5 22.5 37.5H21.5C16.53 37.5 12.5 33.47 12.5 28.5V22.5Z" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/>
+      <path d="M31.5 24.5H34.2C36.6 24.5 38.2 26.2 38.2 28.4C38.2 30.6 36.6 32.3 34.2 32.3H31.3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      <path d="M9.5 41.2C15.5 43.2 29.5 43.2 36.5 40.6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+    <!-- 7. Subtle Center-Top Coffee Bean -->
+    <svg class="ambient-icon float-b hidden lg:block w-12 h-12 top-[28%] left-[12%]" style="animation-delay:-11s; opacity:0.095" viewBox="0 0 48 48" fill="none">
+      <ellipse cx="24" cy="24" rx="12" ry="17" transform="rotate(-35 24 24)" stroke="currentColor" stroke-width="2.2"/>
+      <path d="M17 11C25 19 23 29 31 37" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
+    </svg>
+    <!-- 8. Subtle Lower-Right Coffee Bean -->
+    <svg class="ambient-icon float-a hidden lg:block w-12 h-12 bottom-[26%] right-[11%]" style="animation-delay:-5s; opacity:0.095" viewBox="0 0 48 48" fill="none">
+      <ellipse cx="24" cy="24" rx="12" ry="17" transform="rotate(20 24 24)" stroke="currentColor" stroke-width="2.2"/>
+      <path d="M29 10C22 18 26 30 19 38" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
+    </svg>
+  </div>
 
   <!-- Sticky Header -->
   <header class="sticky top-0 z-30 theme-header backdrop-blur-md border-b">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#C67D3B] to-[#6E3B16] text-white flex items-center justify-center shrink-0 shadow-md">
-          <i data-lucide="coffee" class="w-5 h-5"></i>
+      <button id="btnBrandHome" type="button" class="group flex items-center gap-3 min-w-0 text-left focus:outline-none cursor-pointer" title="Kembali ke Beranda & Segarkan">
+        <div class="brand-logo-badge relative w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 group-hover:scale-105 group-active:scale-95 transition-all duration-200">
+          <svg viewBox="0 0 48 48" class="w-8 h-8 overflow-visible" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logo KopiRute">
+            <!-- Smooth Java-inspired flowing steam wisps -->
+            <g class="transition-transform duration-300 group-hover:-translate-y-0.5">
+              <path d="M21.5 18.5C18.5 15.2 25.5 12.2 22 8" class="brand-logo-steam" stroke-width="2.6" stroke-linecap="round"/>
+              <path d="M27.5 17.5C25 14.8 30.8 12.4 28 9" class="brand-logo-steam" stroke-width="2.2" stroke-linecap="round" opacity="0.82"/>
+            </g>
+            <!-- Sleek minimalist coffee cup body -->
+            <path d="M12.5 22.5H31.5V28.5C31.5 33.47 27.47 37.5 22.5 37.5H21.5C16.53 37.5 12.5 33.47 12.5 28.5V22.5Z" class="brand-logo-cup" stroke-width="2.9" stroke-linejoin="round"/>
+            <!-- Smooth rounded cup handle -->
+            <path d="M31.5 24.5H34.2C36.6 24.5 38.2 26.2 38.2 28.4C38.2 30.6 36.6 32.3 34.2 32.3H31.3" class="brand-logo-cup" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <!-- Smooth Java-style sweeping saucer / route curve -->
+            <path d="M9.5 41.2C15.5 43.2 29.5 43.2 36.5 40.6" class="brand-logo-saucer" stroke-width="2.8" stroke-linecap="round"/>
+          </svg>
         </div>
-        <div class="min-w-0">
-          <div class="flex items-center gap-1.5">
-            <span class="font-extrabold text-sm sm:text-base tracking-tight theme-text truncate">KopiRute</span>
-            <span class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-[#C67D3B]/20 text-[#C67D3B]">Analytics</span>
-          </div>
-          <div class="text-[11px] theme-text-muted hidden sm:flex items-center gap-1.5 truncate">
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-            <span>Location Intelligence · TOPSIS Engine</span>
-          </div>
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="font-display font-extrabold text-lg sm:text-[19px] tracking-tight theme-text group-hover:text-[#E09349] transition-colors truncate">KopiRute</span>
+          <span class="text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-md border border-[#E09349]/35 bg-[#E09349]/10 text-[#E09349]">TOPSIS</span>
         </div>
-      </div>
+      </button>
 
-      <!-- Desktop Nav -->
-      <nav class="hidden md:flex items-center gap-1 theme-subtle p-1 rounded-xl border" aria-label="Navigasi Utama">
+      <!-- Desktop Nav with Sliding Pill -->
+      <nav id="desktopNav" class="hidden md:flex items-center gap-1 theme-subtle p-1 rounded-xl border" aria-label="Navigasi Utama">
+        <div id="navSlidingPill"></div>
         <button data-tab="dashboard" class="nav-btn active px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5">
           <i data-lucide="layout-dashboard" class="w-3.5 h-3.5"></i> Dashboard
         </button>
@@ -262,9 +516,12 @@
           <i data-lucide="book-open" class="w-3.5 h-3.5 text-[#C67D3B]"></i>
           <span class="hidden lg:inline">Cara Kerja</span>
         </button>
-        <button id="btnExportCsv" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#C67D3B] hover:bg-[#B26B2C] text-white transition flex items-center gap-1.5 shadow-sm" title="Unduh ringkasan hasil TOPSIS ke CSV">
-          <i data-lucide="download" class="w-3.5 h-3.5"></i>
-          <span class="hidden sm:inline">Export CSV</span>
+        <button id="btnExportCsv" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#C67D3B] hover:bg-[#B26B2C] text-white transition flex items-center gap-1.5 shadow-sm" title="Unduh laporan lengkap TOPSIS ke Excel (.xlsx) bertema KopiRute">
+          <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Export Excel</span>
+        </button>
+        <button id="btnOpenSettings" class="p-2 rounded-lg theme-subtle border theme-text hover:border-[#C67D3B] transition flex items-center justify-center" title="Pengaturan Tampilan & Data" aria-label="Pengaturan">
+          <i data-lucide="settings" class="w-4 h-4 text-[#C67D3B]"></i>
         </button>
         <button id="btnMobileMenu" class="md:hidden p-2 rounded-lg theme-subtle border theme-text" aria-label="Buka Menu">
           <i data-lucide="menu" class="w-5 h-5"></i>
@@ -292,7 +549,7 @@
   </header>
 
   <!-- Main Content -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+  <main class="relative z-10 flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
 
     <!-- Validation Warning Banner -->
     <div id="validationBanner" class="hidden rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-sm text-rose-500 flex items-start gap-2.5">
@@ -354,47 +611,91 @@
         </div>
       </div>
 
-      <!-- KPI Summary Cards -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="coffee-card coffee-card-hover p-4 flex items-center gap-3.5 border-l-4 border-l-[#C67D3B]">
-          <div class="kpi-icon w-11 h-11 rounded-xl bg-amber-500/15 text-[#C67D3B] flex items-center justify-center shrink-0">
-            <i data-lucide="trophy" class="w-5 h-5"></i>
+      <!-- Quick Scenario Strategy Pills -->
+      <div class="flex flex-wrap items-center justify-between gap-3 px-1">
+        <div class="flex items-center gap-2 text-xs font-semibold theme-text-muted">
+          <i data-lucide="zap" class="w-3.5 h-3.5 text-[#E09349]"></i>
+          <span>Preset Strategi Cepat:</span>
+        </div>
+        <div id="scenarioPills" class="flex flex-wrap items-center gap-1.5">
+          <button data-preset="balanced" class="scenario-pill active px-3 py-1.5 rounded-full text-xs font-semibold border theme-border theme-subtle theme-text-sec">Seimbang (Standar)</button>
+          <button data-preset="traffic" class="scenario-pill px-3 py-1.5 rounded-full text-xs font-semibold border theme-border theme-subtle theme-text-sec">Fokus Ramai</button>
+          <button data-preset="lowcost" class="scenario-pill px-3 py-1.5 rounded-full text-xs font-semibold border theme-border theme-subtle theme-text-sec">Hemat Biaya Sewa</button>
+          <button data-preset="lowcomp" class="scenario-pill px-3 py-1.5 rounded-full text-xs font-semibold border theme-border theme-subtle theme-text-sec">Minim Kompetitor</button>
+        </div>
+      </div>
+
+      <!-- Bento Grid KPI & Visual Telemetry -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-4">
+        <!-- Bento 1: Spotlight Winner with Radial Score Ring -->
+        <div class="coffee-card coffee-card-hover lg:col-span-5 p-5 relative overflow-hidden flex items-center justify-between gap-4">
+          <div class="space-y-2 min-w-0 z-10">
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-500/15 text-[#E09349] border border-[#E09349]/30">
+              <i data-lucide="trophy" class="w-3 h-3"></i> Lokasi Terbaik
+            </div>
+            <div id="kpiTopName" class="font-display text-base sm:text-lg font-extrabold theme-text leading-snug truncate">-</div>
+            <div class="flex flex-wrap items-center gap-2 pt-0.5">
+              <span id="kpiTopScore" class="text-xs font-bold text-[#E09349] tabular-nums bg-amber-500/10 px-2 py-0.5 rounded-md">V = 0.0000</span>
+              <span id="bentoTopBadge" class="text-[11px] theme-text-muted tabular-nums">Jarak optimal</span>
+            </div>
           </div>
-          <div class="min-w-0">
-            <div class="text-[11px] font-semibold uppercase tracking-wider theme-text-muted">Lokasi Terbaik</div>
-            <div id="kpiTopName" class="text-sm font-extrabold theme-text truncate">-</div>
-            <div id="kpiTopScore" class="text-xs font-bold text-[#C67D3B] tabular-nums">V = -</div>
+          <!-- Animated SVG Radial Gauge -->
+          <div class="relative w-20 h-20 shrink-0 flex items-center justify-center z-10">
+            <svg class="w-20 h-20 -rotate-90" viewBox="0 0 80 80">
+              <circle cx="40" cy="40" r="32" fill="none" stroke="currentColor" class="text-[#C67D3B]/15" stroke-width="7" />
+              <circle id="bentoRadialArc" cx="40" cy="40" r="32" fill="none" stroke="url(#goldGrad)" stroke-width="7" stroke-linecap="round" stroke-dasharray="201.06" stroke-dashoffset="201.06" style="transition: stroke-dashoffset 0.85s cubic-bezier(0.22, 1, 0.36, 1);" />
+              <defs>
+                <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#C67D3B" />
+                  <stop offset="100%" stop-color="#FAD7A0" />
+                </linearGradient>
+              </defs>
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center">
+              <span id="bentoRadialPct" class="text-sm font-extrabold theme-text tabular-nums">0%</span>
+              <span class="text-[9px] uppercase tracking-wider theme-text-muted">Ideal</span>
+            </div>
           </div>
         </div>
-        <div class="coffee-card coffee-card-hover p-4 flex items-center gap-3.5">
-          <div class="kpi-icon w-11 h-11 rounded-xl theme-subtle text-[#C67D3B] flex items-center justify-center shrink-0">
-            <i data-lucide="map-pin" class="w-5 h-5"></i>
+
+        <!-- Bento 2: Matrix Telemetry (Alternatif & Benefit/Cost Ratio Bar) -->
+        <div class="coffee-card coffee-card-hover lg:col-span-3 p-5 flex flex-col justify-between gap-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="text-[10px] font-bold uppercase tracking-wider theme-text-muted">Cakupan Matriks</div>
+              <div class="flex items-baseline gap-2 mt-1">
+                <span id="kpiAltCount" class="text-2xl font-extrabold theme-text tabular-nums">0</span>
+                <span class="text-xs theme-text-muted">Lokasi</span>
+                <span class="theme-text-muted">·</span>
+                <span id="kpiCritCount" class="text-2xl font-extrabold text-[#E09349] tabular-nums">0</span>
+                <span class="text-xs theme-text-muted">Kriteria</span>
+              </div>
+            </div>
+            <div class="kpi-icon w-9 h-9 rounded-xl theme-subtle text-[#E09349] flex items-center justify-center shrink-0">
+              <i data-lucide="layers" class="w-4 h-4"></i>
+            </div>
           </div>
-          <div>
-            <div class="text-[11px] font-semibold uppercase tracking-wider theme-text-muted">Alternatif Lokasi</div>
-            <div id="kpiAltCount" class="text-xl font-extrabold theme-text tabular-nums">0</div>
-            <div class="text-xs theme-text-muted">Titik potensial dievaluasi</div>
+          <div class="space-y-1.5">
+            <div class="flex justify-between text-[11px]">
+              <span id="kpiCritSplit" class="font-semibold theme-text-sec">0 Benefit · 0 Cost</span>
+              <span class="theme-text-muted">Rasio</span>
+            </div>
+            <div class="w-full h-2 rounded-full overflow-hidden flex bg-rose-500/25">
+              <div id="bentoBenefitBar" class="bar-fill h-full bg-emerald-500" style="width: 60%"></div>
+              <div id="bentoCostBar" class="bar-fill h-full bg-rose-500" style="width: 40%"></div>
+            </div>
           </div>
         </div>
-        <div class="coffee-card coffee-card-hover p-4 flex items-center gap-3.5">
-          <div class="kpi-icon w-11 h-11 rounded-xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center shrink-0">
-            <i data-lucide="list-checks" class="w-5 h-5"></i>
+
+        <!-- Bento 3: Margin & Mini Top-3 Podium -->
+        <div class="coffee-card coffee-card-hover md:col-span-2 lg:col-span-4 p-5 flex items-center justify-between gap-4">
+          <div class="space-y-1.5">
+            <div class="text-[10px] font-bold uppercase tracking-wider theme-text-muted">Margin Keunggulan</div>
+            <div id="kpiSpread" class="text-2xl font-extrabold theme-text tabular-nums">0.0000</div>
+            <div class="text-[11px] theme-text-muted">Selisih Rank #1 vs #2</div>
           </div>
-          <div>
-            <div class="text-[11px] font-semibold uppercase tracking-wider theme-text-muted">Kriteria Penilaian</div>
-            <div id="kpiCritCount" class="text-xl font-extrabold theme-text tabular-nums">0</div>
-            <div id="kpiCritSplit" class="text-xs theme-text-muted">0 Benefit · 0 Cost</div>
-          </div>
-        </div>
-        <div class="coffee-card coffee-card-hover p-4 flex items-center gap-3.5">
-          <div class="kpi-icon w-11 h-11 rounded-xl bg-rose-500/15 text-rose-500 flex items-center justify-center shrink-0">
-            <i data-lucide="scale" class="w-5 h-5"></i>
-          </div>
-          <div>
-            <div class="text-[11px] font-semibold uppercase tracking-wider theme-text-muted">Margin Keunggulan</div>
-            <div id="kpiSpread" class="text-xl font-extrabold theme-text tabular-nums">0.0000</div>
-            <div class="text-xs theme-text-muted">Selisih Rank #1 vs #2</div>
-          </div>
+          <!-- Visual Mini Podium Top 3 -->
+          <div id="bentoMiniPodium" class="flex items-end gap-2 h-16 pt-2 shrink-0"></div>
         </div>
       </div>
 
@@ -435,7 +736,10 @@
               <h2 class="text-sm font-bold theme-text">Peringkat Lokasi Strategis</h2>
               <p class="text-xs theme-text-muted">Diurutkan berdasarkan nilai kedekatan relatif (Vᵢ) dari tertinggi ke terendah.</p>
             </div>
-            <span class="text-[11px] font-medium theme-text-muted theme-tint px-2.5 py-1 rounded-lg border">Live Ranking</span>
+            <div class="relative">
+              <input id="rankingSearch" type="text" placeholder="Cari lokasi..." class="pl-7 pr-3 py-1 rounded-lg border theme-input text-xs w-40 sm:w-48 focus:outline-none focus:ring-2 focus:ring-[#C67D3B]" />
+              <i data-lucide="search" class="w-3.5 h-3.5 theme-text-muted absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            </div>
           </div>
           <div class="table-scroll">
             <table class="w-full text-left text-xs sm:text-sm">
@@ -629,7 +933,7 @@
   </main>
 
   <!-- Clean Production Footer -->
-  <footer class="border-t theme-border theme-header mt-8">
+  <footer class="relative z-10 border-t theme-border theme-header mt-8">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-2 text-xs theme-text-muted">
       <span><strong class="theme-text">KopiRute Analytics</strong> · Sistem Pendukung Keputusan Lokasi Gerobak Kopi Keliling</span>
       <button id="btnFooterAbout" class="text-[#C67D3B] hover:underline font-semibold">Metodologi TOPSIS & Panduan</button>
@@ -690,6 +994,106 @@
       </div>
       <div class="px-6 py-3 theme-tint border-t flex justify-end">
         <button id="btnOkGuide" class="px-4 py-2 rounded-xl bg-[#C67D3B] hover:bg-[#B26B2C] text-white text-xs font-bold transition">Mengerti, Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Slide-Over Drawer -->
+  <div id="settingsDrawer" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex justify-end">
+    <div class="drawer-panel w-full max-w-sm h-full coffee-card rounded-none rounded-l-2xl flex flex-col justify-between overflow-hidden shadow-2xl">
+      <div>
+        <div class="px-5 py-4 border-b theme-border flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <i data-lucide="settings" class="w-4 h-4 text-[#C67D3B]"></i>
+            <h3 class="text-sm font-bold theme-text">Pengaturan Aplikasi</h3>
+          </div>
+          <button id="btnCloseSettings" class="p-1.5 rounded-lg theme-subtle theme-text-muted hover:theme-text" aria-label="Tutup Pengaturan">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <div class="p-5 space-y-5 text-xs overflow-y-auto max-h-[calc(100dvh-110px)]">
+          <!-- Tema -->
+          <div class="space-y-2">
+            <div class="font-bold theme-text uppercase tracking-wider text-[11px]">Tema Tampilan</div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <button id="btnSetDark" type="button" class="p-3 rounded-xl border theme-border theme-tint hover:border-[#C67D3B] text-left space-y-1 transition">
+                <div class="flex items-center gap-1.5 font-bold theme-text"><i data-lucide="moon" class="w-3.5 h-3.5 text-[#E09349]"></i> Espresso Dark</div>
+                <div class="text-[11px] theme-text-muted">Kontras tajam & elegan</div>
+              </button>
+              <button id="btnSetLight" type="button" class="p-3 rounded-xl border theme-border theme-tint hover:border-[#C67D3B] text-left space-y-1 transition">
+                <div class="flex items-center gap-1.5 font-bold theme-text"><i data-lucide="sun" class="w-3.5 h-3.5 text-[#C67D3B]"></i> Creamy Latte</div>
+                <div class="text-[11px] theme-text-muted">Cerah & bersih untuk cetak</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Animasi Latar -->
+          <div class="space-y-2">
+            <div class="font-bold theme-text uppercase tracking-wider text-[11px]">Efek Latar Ambient</div>
+            <button id="btnToggleAmbient" type="button" class="w-full p-3 rounded-xl border theme-border theme-tint hover:border-[#C67D3B] flex items-center justify-between transition">
+              <div class="text-left">
+                <div class="font-bold theme-text flex items-center gap-1.5"><i data-lucide="sparkles" class="w-3.5 h-3.5 text-[#E09349]"></i> Animasi Ikon Kopi</div>
+                <div class="text-[11px] theme-text-muted">Ikon SVG mengambang halus di latar</div>
+              </div>
+              <span id="ambientStatusBadge" class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 border border-emerald-500/30">Aktif</span>
+            </button>
+          </div>
+
+          <!-- Splash Intro -->
+          <div class="space-y-2">
+            <div class="font-bold theme-text uppercase tracking-wider text-[11px]">Animasi Pembuka (Splash)</div>
+            <div class="flex gap-2">
+              <button id="btnToggleSplash" type="button" class="flex-1 p-2.5 rounded-xl border theme-border theme-tint hover:border-[#C67D3B] flex items-center justify-between transition">
+                <span class="font-bold theme-text text-xs">Splash Awal</span>
+                <span id="splashStatusBadge" class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 border border-emerald-500/30">Aktif</span>
+              </button>
+              <button id="btnReplaySplash" type="button" class="px-3 py-2.5 rounded-xl border theme-border theme-tint hover:border-[#C67D3B] theme-text text-xs font-semibold flex items-center gap-1.5 transition" title="Putar ulang animasi pembuka">
+                <i data-lucide="play" class="w-3.5 h-3.5 text-[#E09349]"></i> Putar
+              </button>
+            </div>
+          </div>
+
+          <!-- Presisi Desimal -->
+          <div class="space-y-2">
+            <div class="font-bold theme-text uppercase tracking-wider text-[11px]">Presisi Perhitungan TOPSIS</div>
+            <div class="grid grid-cols-2 gap-2">
+              <button data-prec="4" type="button" class="prec-opt px-3 py-2 rounded-xl border theme-border theme-subtle font-semibold theme-text transition">4 Desimal</button>
+              <button data-prec="6" type="button" class="prec-opt px-3 py-2 rounded-xl border border-[#C67D3B] bg-[#C67D3B]/15 font-bold text-[#E09349] transition">6 Desimal (Standar)</button>
+            </div>
+          </div>
+
+          <!-- Efek Konfeti -->
+          <div class="flex items-center justify-between p-3.5 rounded-xl theme-tint border">
+            <div>
+              <div class="font-bold theme-text">Efek Konfeti & Animasi</div>
+              <div class="text-[11px] theme-text-muted">Tampilkan selebrasi saat hitung ulang</div>
+            </div>
+            <button id="btnToggleConfetti" type="button" class="px-3 py-1 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-500 border border-emerald-500/30">Aktif</button>
+          </div>
+
+          <!-- Manajemen Data -->
+          <div class="space-y-2 pt-2 border-t theme-border">
+            <div class="font-bold theme-text uppercase tracking-wider text-[11px]">Manajemen Data Lokal</div>
+            <div class="grid grid-cols-1 gap-2">
+              <button id="btnDrawerBackup" type="button" class="w-full px-3.5 py-2.5 rounded-xl theme-subtle border theme-text hover:border-[#C67D3B] font-semibold flex items-center justify-between transition">
+                <span>Unduh Backup Data (.JSON)</span>
+                <i data-lucide="save" class="w-3.5 h-3.5 text-[#C67D3B]"></i>
+              </button>
+              <button id="btnDrawerRestore" type="button" class="w-full px-3.5 py-2.5 rounded-xl theme-subtle border theme-text hover:border-[#C67D3B] font-semibold flex items-center justify-between transition">
+                <span>Muat File Skenario (.JSON)</span>
+                <i data-lucide="upload" class="w-3.5 h-3.5 text-[#C67D3B]"></i>
+              </button>
+              <button id="btnDrawerReset" type="button" class="w-full px-3.5 py-2.5 rounded-xl bg-rose-500/10 border border-rose-500/25 text-rose-500 hover:bg-rose-500/20 font-semibold flex items-center justify-between transition">
+                <span>Reset ke Data Simulasi Awal</span>
+                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="px-5 py-3.5 border-t theme-border theme-tint text-[11px] theme-text-muted flex items-center justify-between">
+        <span>KopiRute Analytics v2.0</span>
+        <span class="text-emerald-500 font-semibold">PWA Ready</span>
       </div>
     </div>
   </div>
@@ -796,8 +1200,9 @@
       requestAnimationFrame(step);
     }
 
+    let confettiEnabled = true;
     function triggerSubtleConfetti() {
-      if (typeof window.confetti === 'function') {
+      if (confettiEnabled && typeof window.confetti === 'function') {
         window.confetti({
           particleCount: 45,
           spread: 55,
@@ -920,6 +1325,37 @@
       document.getElementById('kpiAltCount').textContent = state.alternatives.length;
       document.getElementById('kpiCritCount').textContent = state.criteria.length;
       document.getElementById('kpiCritSplit').textContent = `${benefitCount} Benefit · ${costCount} Cost`;
+      const bPct = state.criteria.length > 0 ? Math.round((benefitCount / state.criteria.length) * 100) : 50;
+      const bBar = document.getElementById('bentoBenefitBar');
+      const cBar = document.getElementById('bentoCostBar');
+      if (bBar) bBar.style.width = `${bPct}%`;
+      if (cBar) cBar.style.width = `${100 - bPct}%`;
+
+      // Update Radial Gauge
+      const radArc = document.getElementById('bentoRadialArc');
+      const radPct = document.getElementById('bentoRadialPct');
+      const topBadge = document.getElementById('bentoTopBadge');
+      const scorePct = Math.max(0, Math.min(100, Math.round(top.pref * 100)));
+      if (radArc) radArc.style.strokeDashoffset = String(201.06 * (1 - top.pref));
+      if (radPct) radPct.textContent = `${scorePct}%`;
+      if (topBadge) topBadge.textContent = `D⁺ ${fmtNum(top.dPos, 3)}`;
+
+      // Update Mini Top-3 Podium
+      const podiumEl = document.getElementById('bentoMiniPodium');
+      if (podiumEl) {
+        const top3 = res.ranked.slice(0, 3);
+        const order = [top3[1], top3[0], top3[2]].filter(Boolean);
+        podiumEl.innerHTML = order.map(it => {
+          const isFirst = it.rank === 1;
+          const hPx = Math.max(18, Math.round(it.pref * 54));
+          return `
+            <div class="flex flex-col items-center gap-1" title="${it.name}: V = ${fmtNum(it.pref, 4)}">
+              <div class="w-7 rounded-t-md transition-all duration-500 ${isFirst ? 'bg-gradient-to-t from-[#C67D3B] to-[#FAD7A0] shadow-sm' : 'bg-[#8C6245]/60'}" style="height:${hPx}px"></div>
+              <span class="text-[10px] font-bold tabular-nums ${isFirst ? 'text-[#E09349]' : 'theme-text-muted'}">${it.id}</span>
+            </div>
+          `;
+        }).join('');
+      }
 
       if (animateScores) {
         animateNumber(document.getElementById('heroWinnerScore'), top.pref, 4);
@@ -931,8 +1367,14 @@
         document.getElementById('kpiSpread').textContent = fmtNum(spreadVal, 4);
       }
 
+      const searchQ = (document.getElementById('rankingSearch')?.value || '').trim().toLowerCase();
+      const filteredRanked = searchQ
+        ? res.ranked.filter(it => it.name.toLowerCase().includes(searchQ) || it.id.toLowerCase().includes(searchQ))
+        : res.ranked;
       const tbody = document.getElementById('dashboardRankingBody');
-      tbody.innerHTML = res.ranked.map(item => {
+      tbody.innerHTML = filteredRanked.length === 0
+        ? `<tr><td colspan="5" class="py-6 text-center text-xs theme-text-muted">Tidak ada lokasi yang cocok dengan "${searchQ}".</td></tr>`
+        : filteredRanked.map(item => {
         const isFirst = item.rank === 1;
         const pct = Math.max(4, Math.min(100, Math.round(item.pref * 100)));
         const badgeClass = isFirst
@@ -1269,6 +1711,7 @@
     }
 
     function renderSensitivity(baseRes) {
+      const hasChart = typeof window.Chart !== "undefined";
       const sliderWrap = document.getElementById('sensitivitySliders');
       const totalSensW = Object.values(sensitivityWeights).reduce((a, b) => a + Number(b || 0), 0);
 
@@ -1331,7 +1774,7 @@
       const pal = getChartPalette();
       const ctx = document.getElementById('chartSensitivity').getContext('2d');
       if (chartSens) chartSens.destroy();
-      chartSens = new Chart(ctx, {
+      if (hasChart) chartSens = new Chart(ctx, {
         type: 'bar',
         data: {
           labels: baseRes.results.map(r => r.id),
@@ -1642,10 +2085,8 @@
       };
     });
 
-    // ==================== EXPORT CSV ====================
-    document.getElementById('btnExportCsv').addEventListener('click', () => {
-      const res = computeTOPSIS(state.criteria, state.alternatives);
-      if (!res.valid) { showToast('Perbaiki data terlebih dahulu sebelum export.', 'error'); return; }
+    // ==================== EXPORT EXCEL (.XLSX) TEMA KOPI ====================
+    function downloadCsvFallback(res) {
       const lines = ['sep=;'];
       lines.push(['Peringkat', 'Kode', 'Alternatif Lokasi', ...state.criteria.map(c => `${c.id} - ${c.name}`), 'Jarak D+', 'Jarak D-', 'Nilai Preferensi (Vi)'].join(';'));
       res.ranked.forEach(item => {
@@ -1657,12 +2098,290 @@
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = 'Hasil_SPK_TOPSIS_Gerobak_Kopi.csv';
+      link.download = 'Hasil_TOPSIS_KopiRute.csv';
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
       URL.revokeObjectURL(url);
-      showToast('File CSV hasil TOPSIS berhasil diunduh.');
+      showToast('Mode offline: file CSV hasil TOPSIS berhasil diunduh.', 'info');
+    }
+
+    document.getElementById('btnExportCsv').addEventListener('click', async () => {
+      const res = computeTOPSIS(state.criteria, state.alternatives);
+      if (!res.valid) { showToast('Perbaiki data terlebih dahulu sebelum export.', 'error'); return; }
+      if (typeof window.ExcelJS === 'undefined') {
+        downloadCsvFallback(res);
+        return;
+      }
+
+      try {
+        const wb = new window.ExcelJS.Workbook();
+        wb.creator = 'KopiRute TOPSIS';
+        wb.created = new Date();
+
+        // Palet Cokelat Kopi KopiRute
+        const C_ESPRESSO = 'FF2C1A11';
+        const C_ROAST    = 'FF4A2C1D';
+        const C_CARAMEL  = 'FFC67D3B';
+        const C_OAT      = 'FFF2EAE0';
+        const C_IVORY    = 'FFFAF7F2';
+        const C_GOLD_BG  = 'FFFEF3C7';
+        const C_GOLD_TXT = 'FF78350F';
+        const C_BORDER   = 'FFD6C7B8';
+        const C_TEXT     = 'FF23140C';
+
+        const thinBorder = {
+          top: { style: 'thin', color: { argb: C_BORDER } },
+          bottom: { style: 'thin', color: { argb: C_BORDER } },
+          left: { style: 'thin', color: { argb: C_BORDER } },
+          right: { style: 'thin', color: { argb: C_BORDER } }
+        };
+
+        const styleTitleBanner = (ws, maxCol, title, subtitle) => {
+          ws.mergeCells(1, 1, 1, maxCol);
+          const t = ws.getCell(1, 1);
+          t.value = title;
+          t.font = { name: 'Calibri', size: 14, bold: true, color: { argb: 'FFFFFFFF' } };
+          t.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: C_ESPRESSO } };
+          t.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
+          ws.getRow(1).height = 30;
+
+          ws.mergeCells(2, 1, 2, maxCol);
+          const s = ws.getCell(2, 1);
+          s.value = subtitle;
+          s.font = { name: 'Calibri', size: 10, italic: true, color: { argb: 'FFF5E6D3' } };
+          s.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: C_ROAST } };
+          s.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
+          ws.getRow(2).height = 22;
+        };
+
+        const styleSectionRow = (ws, rowIdx, maxCol, label) => {
+          ws.mergeCells(rowIdx, 1, rowIdx, maxCol);
+          const c = ws.getCell(rowIdx, 1);
+          c.value = label;
+          c.font = { name: 'Calibri', size: 11, bold: true, color: { argb: C_ESPRESSO } };
+          c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: C_OAT } };
+          c.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
+          for (let col = 1; col <= maxCol; col++) {
+            ws.getCell(rowIdx, col).border = { bottom: { style: 'medium', color: { argb: C_CARAMEL } } };
+          }
+          ws.getRow(rowIdx).height = 24;
+        };
+
+        const nowStr = new Date().toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
+
+        // ===== SHEET 1: HASIL PEMERINGKATAN =====
+        const ws1 = wb.addWorksheet('Hasil TOPSIS', { views: [{ state: 'frozen', ySplit: 2 }] });
+        const totalCols1 = 6 + state.criteria.length;
+        styleTitleBanner(
+          ws1,
+          totalCols1,
+          'KOPIRUTE — LAPORAN PEMERINGKATAN LOKASI GEROBAK KOPI (TOPSIS)',
+          `Diekspor pada ${nowStr} · ${state.alternatives.length} Alternatif Lokasi · ${state.criteria.length} Kriteria Penilaian`
+        );
+
+        // Ringkasan KPI
+        const top1 = res.ranked[0];
+        const top2 = res.ranked[1];
+        const spread = top2 ? (top1.pref - top2.pref) : 0;
+        styleSectionRow(ws1, 4, totalCols1, 'RINGKASAN REKOMENDASI UTAMA');
+        const kpiHeader = ws1.getRow(5);
+        kpiHeader.values = ['Rekomendasi #1', 'Kode', 'Skor Preferensi (Vi)', 'Jarak Ideal (D+)', 'Jarak Negatif (D-)', 'Margin vs Rank #2'];
+        kpiHeader.height = 22;
+        for (let col = 1; col <= 6; col++) {
+          const cell = ws1.getCell(5, col);
+          cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FFFFFFFF' } };
+          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: C_ROAST } };
+          cell.alignment = { vertical: 'middle', horizontal: col === 1 ? 'left' : 'center' };
+          cell.border = thinBorder;
+        }
+        const kpiVal = ws1.getRow(6);
+        kpiVal.values = [top1.name, top1.id, Number(top1.pref.toFixed(6)), Number(top1.dPos.toFixed(6)), Number(top1.dNeg.toFixed(6)), Number(spread.toFixed(6))];
+        kpiVal.height = 24;
+        for (let col = 1; col <= 6; col++) {
+          const cell = ws1.getCell(6, col);
+          cell.font = { name: 'Calibri', size: 11, bold: true, color: { argb: C_GOLD_TXT } };
+          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: C_GOLD_BG } };
+          cell.alignment = { vertical: 'middle', horizontal: col === 1 ? 'left' : (col === 2 ? 'center' : 'right') };
+          cell.border = thinBorder;
+          if (col >= 3) cell.numFmt = '0.000000';
+        }
+
+        // Tabel Peringkat Akhir
+        styleSectionRow(ws1, 8, totalCols1, 'TABEL PERINGKAT AKHIR & NILAI PREFERENSI (Vi)');
+        const rankHeaders = ['Peringkat', 'Kode', 'Alternatif Lokasi', ...state.criteria.map(c => `${c.id} (${c.name})`), 'Jarak D+', 'Jarak D-', 'Preferensi (Vi)'];
+        const rHead = ws1.getRow(9);
+        rHead.values = rankHeaders;
+        rHead.height = 24;
+        for (let col = 1; col <= totalCols1; col++) {
+          const cell = ws1.getCell(9, col);
+          cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FFFFFFFF' } };
+          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: C_ESPRESSO } };
+          cell.alignment = { vertical: 'middle', horizontal: col === 3 ? 'left' : 'center', wrapText: true };
+          cell.border = thinBorder;
+        }
+
+        res.ranked.forEach((item, idx) => {
+          const rNum = 10 + idx;
+          const alt = state.alternatives.find(a => a.id === item.id);
+          const vals = state.criteria.map(c => Number(alt.values[c.id]));
+          const row = ws1.getRow(rNum);
+          row.values = [item.rank, item.id, item.name, ...vals, Number(item.dPos.toFixed(6)), Number(item.dNeg.toFixed(6)), Number(item.pref.toFixed(6))];
+          row.height = 21;
+          const isWinner = item.rank === 1;
+          const bg = isWinner ? C_GOLD_BG : (idx % 2 === 1 ? C_IVORY : 'FFFFFFFF');
+          for (let col = 1; col <= totalCols1; col++) {
+            const cell = ws1.getCell(rNum, col);
+            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: bg } };
+            cell.font = { name: 'Calibri', size: 10, bold: isWinner || col === 1 || col === totalCols1, color: { argb: isWinner ? C_GOLD_TXT : C_TEXT } };
+            cell.border = thinBorder;
+            if (col === 1 || col === 2) cell.alignment = { vertical: 'middle', horizontal: 'center' };
+            else if (col === 3) cell.alignment = { vertical: 'middle', horizontal: 'left' };
+            else cell.alignment = { vertical: 'middle', horizontal: 'right' };
+            if (col >= totalCols1 - 2) cell.numFmt = '0.000000';
+            else if (col >= 4) cell.numFmt = '#,##0.##';
+          }
+        });
+
+        // Tabel Bobot Kriteria
+        const critStart = 12 + res.ranked.length;
+        styleSectionRow(ws1, critStart, 5, 'DAFTAR KRITERIA & NORMALISASI BOBOT');
+        const cHead = ws1.getRow(critStart + 1);
+        cHead.values = ['Kode', 'Nama Kriteria', 'Tipe', 'Bobot Awal (W)', 'Bobot Normalisasi (w)'];
+        cHead.height = 22;
+        for (let col = 1; col <= 5; col++) {
+          const cell = ws1.getCell(critStart + 1, col);
+          cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FFFFFFFF' } };
+          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: C_ESPRESSO } };
+          cell.alignment = { vertical: 'middle', horizontal: col === 2 ? 'left' : 'center' };
+          cell.border = thinBorder;
+        }
+        state.criteria.forEach((c, j) => {
+          const rNum = critStart + 2 + j;
+          const row = ws1.getRow(rNum);
+          row.values = [c.id, c.name, c.type === 'benefit' ? 'Benefit' : 'Cost', res.rawWeights[j], Number(res.normWeights[j].toFixed(4))];
+          row.height = 20;
+          for (let col = 1; col <= 5; col++) {
+            const cell = ws1.getCell(rNum, col);
+            cell.border = thinBorder;
+            cell.font = { name: 'Calibri', size: 10, color: { argb: C_TEXT } };
+            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: j % 2 === 1 ? C_IVORY : 'FFFFFFFF' } };
+            cell.alignment = { vertical: 'middle', horizontal: col === 2 ? 'left' : (col >= 4 ? 'right' : 'center') };
+            if (col === 3) {
+              const isBen = c.type === 'benefit';
+              cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: isBen ? 'FFDCFCE7' : 'FFFFE4E6' } };
+              cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: isBen ? 'FF166534' : 'FF9F1239' } };
+            }
+            if (col === 5) cell.numFmt = '0.00%';
+          }
+        });
+
+        // Lebar kolom Sheet 1
+        ws1.getColumn(1).width = 14;
+        ws1.getColumn(2).width = 10;
+        ws1.getColumn(3).width = 28;
+        for (let col = 4; col < totalCols1 - 2; col++) ws1.getColumn(col).width = 18;
+        ws1.getColumn(totalCols1 - 2).width = 14;
+        ws1.getColumn(totalCols1 - 1).width = 14;
+        ws1.getColumn(totalCols1).width = 16;
+
+        // ===== SHEET 2: DETAIL 7 TAHAP TOPSIS =====
+        const ws2 = wb.addWorksheet('Detail 7 Tahap', { views: [{ state: 'frozen', ySplit: 2 }] });
+        const totalCols2 = 2 + state.criteria.length;
+        styleTitleBanner(
+          ws2,
+          totalCols2,
+          'DETAIL MATRIKS PERHITUNGAN TOPSIS (TAHAP 1 - 4)',
+          'Matriks Keputusan (X), Normalisasi (R), Normalisasi Terbobot (Y), dan Solusi Ideal (A+ / A-)'
+        );
+
+        const writeMatrixSection = (startRow, title, matrixRows, numFmt, extraRows = []) => {
+          styleSectionRow(ws2, startRow, totalCols2, title);
+          const hRow = ws2.getRow(startRow + 1);
+          hRow.values = ['Kode', 'Alternatif / Keterangan', ...state.criteria.map(c => `${c.id} (${c.type === 'benefit' ? 'Benefit' : 'Cost'})`)];
+          hRow.height = 22;
+          for (let col = 1; col <= totalCols2; col++) {
+            const cell = ws2.getCell(startRow + 1, col);
+            cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FFFFFFFF' } };
+            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: C_ESPRESSO } };
+            cell.alignment = { vertical: 'middle', horizontal: col === 2 ? 'left' : 'center' };
+            cell.border = thinBorder;
+          }
+          let cur = startRow + 2;
+          matrixRows.forEach((mRow, idx) => {
+            const r = ws2.getRow(cur);
+            r.values = mRow;
+            r.height = 20;
+            for (let col = 1; col <= totalCols2; col++) {
+              const cell = ws2.getCell(cur, col);
+              cell.border = thinBorder;
+              cell.font = { name: 'Calibri', size: 10, color: { argb: C_TEXT } };
+              cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: idx % 2 === 1 ? C_IVORY : 'FFFFFFFF' } };
+              cell.alignment = { vertical: 'middle', horizontal: col === 1 ? 'center' : (col === 2 ? 'left' : 'right') };
+              if (col >= 3) cell.numFmt = numFmt;
+            }
+            cur++;
+          });
+          extraRows.forEach((eRow) => {
+            const r = ws2.getRow(cur);
+            r.values = eRow.values;
+            r.height = 21;
+            for (let col = 1; col <= totalCols2; col++) {
+              const cell = ws2.getCell(cur, col);
+              cell.border = thinBorder;
+              cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: eRow.txt || C_ESPRESSO } };
+              cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: eRow.bg || C_OAT } };
+              cell.alignment = { vertical: 'middle', horizontal: col === 1 ? 'center' : (col === 2 ? 'left' : 'right') };
+              if (col >= 3) cell.numFmt = eRow.fmt || numFmt;
+            }
+            cur++;
+          });
+          return cur + 2;
+        };
+
+        let nextRow = 4;
+        nextRow = writeMatrixSection(
+          nextRow,
+          'TAHAP 1 — MATRIKS KEPUTUSAN AWAL (X) & PEMBAGI VEKTOR',
+          state.alternatives.map(a => [a.id, a.name, ...state.criteria.map(c => Number(a.values[c.id]))]),
+          '#,##0.##',
+          [{ values: ['√Σx²', 'Pembagi Normalisasi Vektor', ...res.vectorNorms.map(v => Number(v.toFixed(6)))], fmt: '0.000000' }]
+        );
+        nextRow = writeMatrixSection(
+          nextRow,
+          'TAHAP 2 — MATRIKS NORMALISASI (R)',
+          state.alternatives.map((a, i) => [a.id, a.name, ...res.R[i].map(v => Number(v.toFixed(6)))]),
+          '0.000000'
+        );
+        writeMatrixSection(
+          nextRow,
+          'TAHAP 3 & 4 — MATRIKS TERBOBOT (Y) & SOLUSI IDEAL (A+ / A-)',
+          state.alternatives.map((a, i) => [a.id, a.name, ...res.Y[i].map(v => Number(v.toFixed(6)))]),
+          '0.000000',
+          [
+            { values: ['A+', 'Solusi Ideal Positif', ...res.idealPos.map(v => Number(v.toFixed(6)))], bg: 'FFDCFCE7', txt: 'FF166534', fmt: '0.000000' },
+            { values: ['A-', 'Solusi Ideal Negatif', ...res.idealNeg.map(v => Number(v.toFixed(6)))], bg: 'FFFFE4E6', txt: 'FF9F1239', fmt: '0.000000' }
+          ]
+        );
+
+        ws2.getColumn(1).width = 10;
+        ws2.getColumn(2).width = 28;
+        for (let col = 3; col <= totalCols2; col++) ws2.getColumn(col).width = 18;
+
+        const buffer = await wb.xlsx.writeBuffer();
+        const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'Laporan_TOPSIS_KopiRute.xlsx';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+        showToast('Laporan Excel (.xlsx) bertema KopiRute berhasil diunduh!');
+      } catch (err) {
+        downloadCsvFallback(res);
+      }
     });
 
     function flashProgressBar() {
@@ -1715,18 +2434,232 @@
 
     document.getElementById('btnRunAnalysis').addEventListener('click', flashProgressBar);
 
-    // Initial boot
-    applyTheme(isDark, false);
-    renderAll(true);
-    flashProgressBar();
-    setTimeout(initScrollReveal, 60);
-  </script>
-  <script>
-    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
-      });
+    function updateSlidingPill() {
+      const nav = document.getElementById('desktopNav');
+      const pill = document.getElementById('navSlidingPill');
+      if (!nav || !pill) return;
+      const activeBtn = nav.querySelector(`.nav-btn[data-tab="${activeTab}"]`);
+      if (!activeBtn) return;
+      pill.style.width = `${activeBtn.offsetWidth}px`;
+      pill.style.transform = `translateX(${activeBtn.offsetLeft - 4}px)`;
     }
+
+    const _origSwitch2 = switchTab;
+    switchTab = function(tabName) {
+      _origSwitch2(tabName);
+      requestAnimationFrame(updateSlidingPill);
+    };
+    window.addEventListener('resize', updateSlidingPill);
+
+    // Clickable Brand Logo -> Home + Smooth Scroll Top + Refresh Animation
+    document.getElementById('btnBrandHome').addEventListener('click', () => {
+      switchTab('dashboard');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showToast('Beranda KopiRute disegarkan.');
+    });
+
+    // Ranking Search
+    document.getElementById('rankingSearch').addEventListener('input', () => {
+      const res = computeTOPSIS(state.criteria, state.alternatives);
+      if (res.valid) renderDashboard(res, false);
+    });
+
+    // Quick Scenario Strategy Pills
+    const PRESETS = {
+      balanced: { label: 'Seimbang (Standar)', weights: { C1: 5, C2: 4, C3: 4, C4: 3, C5: 4 } },
+      traffic:  { label: 'Fokus Ramai Pengunjung', weights: { C1: 9, C2: 5, C3: 2, C4: 3, C5: 2 } },
+      lowcost:  { label: 'Hemat Biaya Sewa', weights: { C1: 3, C2: 3, C3: 9, C4: 2, C5: 4 } },
+      lowcomp:  { label: 'Minim Kompetitor', weights: { C1: 4, C2: 3, C3: 3, C4: 3, C5: 9 } }
+    };
+    document.querySelectorAll('.scenario-pill').forEach(pillBtn => {
+      pillBtn.addEventListener('click', () => {
+        const key = pillBtn.dataset.preset;
+        const p = PRESETS[key];
+        if (!p) return;
+        document.querySelectorAll('.scenario-pill').forEach(b => b.classList.toggle('active', b === pillBtn));
+        state.criteria.forEach(c => {
+          if (p.weights[c.id] !== undefined) {
+            c.weight = p.weights[c.id];
+            sensitivityWeights[c.id] = c.weight;
+          }
+        });
+        saveState();
+        flashProgressBar();
+        renderAll(true);
+        showToast(`Strategi "${p.label}" diterapkan!`);
+      });
+    });
+
+    // Settings Drawer Controls
+    const settingsDrawer = document.getElementById('settingsDrawer');
+    function openSettings() {
+      settingsDrawer.classList.remove('hidden');
+      requestAnimationFrame(() => settingsDrawer.classList.add('drawer-open'));
+      if (window.lucide) lucide.createIcons();
+    }
+    function closeSettings() {
+      settingsDrawer.classList.remove('drawer-open');
+      setTimeout(() => settingsDrawer.classList.add('hidden'), 280);
+    }
+    document.getElementById('btnOpenSettings').addEventListener('click', openSettings);
+    document.getElementById('btnCloseSettings').addEventListener('click', closeSettings);
+    settingsDrawer.addEventListener('click', (e) => { if (e.target === settingsDrawer) closeSettings(); });
+
+    // Splash Intro Controller
+    const SPLASH_KEY = 'kopirute_splash_v1';
+    let splashEnabled = true;
+    try {
+      if (localStorage.getItem(SPLASH_KEY) === '0') splashEnabled = false;
+    } catch (_) {}
+
+    let splashTimer = null;
+    function dismissSplash(triggerAnim = true) {
+      const el = document.getElementById('splashScreen');
+      if (!el || el.classList.contains('splash-done')) return;
+      if (splashTimer) { clearTimeout(splashTimer); splashTimer = null; }
+      el.classList.add('splash-done');
+      if (triggerAnim) {
+        setTimeout(() => { try { renderAll(true); } catch (_) {} }, 120);
+      }
+    }
+    function playSplashIntro() {
+      const el = document.getElementById('splashScreen');
+      if (!el) return;
+      if (splashTimer) clearTimeout(splashTimer);
+      // Reset progress bar animation cleanly
+      const bar = document.getElementById('splashBarFill');
+      if (bar) {
+        bar.classList.remove('splash-bar-fill');
+        void bar.offsetWidth;
+        bar.classList.add('splash-bar-fill');
+      }
+      // Restart logo, steam, and text animations cleanly
+      el.querySelectorAll('.splash-logo-wrap, .splash-text-wrap, .splash-steam').forEach(node => {
+        node.style.animation = 'none';
+        void node.offsetWidth;
+        node.style.animation = '';
+      });
+      el.classList.remove('splash-done');
+      splashTimer = setTimeout(() => dismissSplash(true), 2700);
+    }
+    function updateSplashBadge() {
+      const badge = document.getElementById('splashStatusBadge');
+      if (!badge) return;
+      badge.textContent = splashEnabled ? 'Aktif' : 'Nonaktif';
+      badge.className = splashEnabled
+        ? 'text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 border border-emerald-500/30'
+        : 'text-[10px] font-bold uppercase px-2 py-0.5 rounded-full theme-subtle theme-text-muted border theme-border';
+    }
+    updateSplashBadge();
+
+    const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (splashEnabled && !prefersReduced) {
+      splashTimer = setTimeout(() => dismissSplash(true), 2700);
+    } else {
+      const el = document.getElementById('splashScreen');
+      if (el) el.classList.add('splash-done');
+    }
+    document.getElementById('btnToggleSplash').addEventListener('click', () => {
+      splashEnabled = !splashEnabled;
+      try { localStorage.setItem(SPLASH_KEY, splashEnabled ? '1' : '0'); } catch (_) {}
+      updateSplashBadge();
+      showToast(splashEnabled ? 'Animasi splash awal diaktifkan' : 'Animasi splash awal dinonaktifkan', 'info');
+    });
+    document.getElementById('btnReplaySplash').addEventListener('click', () => {
+      const drawer = document.getElementById('settingsDrawer');
+      if (drawer) drawer.classList.add('hidden');
+      playSplashIntro();
+    });
+
+    // Ambient Floating Coffee Icons Toggle
+    const AMBIENT_KEY = 'kopirute_ambient_v1';
+    function applyAmbientSetting(enabled) {
+      const layer = document.getElementById('ambientCoffeeBg');
+      const badge = document.getElementById('ambientStatusBadge');
+      if (layer) layer.classList.toggle('ambient-hidden', !enabled);
+      if (badge) {
+        badge.textContent = enabled ? 'Aktif' : 'Nonaktif';
+        badge.className = enabled
+          ? 'text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 border border-emerald-500/30'
+          : 'text-[10px] font-bold uppercase px-2 py-0.5 rounded-full theme-subtle theme-text-muted border theme-border';
+      }
+      try { localStorage.setItem(AMBIENT_KEY, enabled ? '1' : '0'); } catch (_) {}
+    }
+    let ambientEnabled = true;
+    try {
+      const savedAmb = localStorage.getItem(AMBIENT_KEY);
+      if (savedAmb === '0') ambientEnabled = false;
+    } catch (_) {}
+    applyAmbientSetting(ambientEnabled);
+    document.getElementById('btnToggleAmbient').addEventListener('click', () => {
+      ambientEnabled = !ambientEnabled;
+      applyAmbientSetting(ambientEnabled);
+      showToast(ambientEnabled ? 'Animasi ikon kopi latar diaktifkan' : 'Animasi latar dinonaktifkan', 'info');
+    });
+
+    document.getElementById('btnSetDark').addEventListener('click', () => { applyTheme(true, true); showToast('Tema Espresso Dark aktif.'); });
+    document.getElementById('btnSetLight').addEventListener('click', () => { applyTheme(false, true); showToast('Tema Creamy Latte aktif.'); });
+
+    document.querySelectorAll('.prec-opt').forEach(btn => {
+      btn.addEventListener('click', () => {
+        precision = Number(btn.dataset.prec) || 6;
+        document.getElementById('precisionSelect').value = String(precision);
+        document.querySelectorAll('.prec-opt').forEach(b => {
+          const active = b === btn;
+          b.className = active
+            ? 'prec-opt px-3 py-2 rounded-xl border border-[#C67D3B] bg-[#C67D3B]/15 font-bold text-[#E09349] transition'
+            : 'prec-opt px-3 py-2 rounded-xl border theme-border theme-subtle font-semibold theme-text transition';
+        });
+        renderAll(false);
+        showToast(`Presisi diatur ke ${precision} desimal.`);
+      });
+    });
+
+    document.getElementById('btnToggleConfetti').addEventListener('click', (e) => {
+      confettiEnabled = !confettiEnabled;
+      e.target.textContent = confettiEnabled ? 'Aktif' : 'Minimal';
+      e.target.className = confettiEnabled
+        ? 'px-3 py-1 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-500 border border-emerald-500/30'
+        : 'px-3 py-1 rounded-full text-[11px] font-bold theme-subtle theme-text-muted border theme-border';
+      showToast(confettiEnabled ? 'Efek konfeti diaktifkan.' : 'Mode animasi minimal aktif.');
+    });
+
+    document.getElementById('btnDrawerBackup').addEventListener('click', () => document.getElementById('btnBackupJson').click());
+    document.getElementById('btnDrawerRestore').addEventListener('click', () => document.getElementById('btnRestoreJson').click());
+    document.getElementById('btnDrawerReset').addEventListener('click', () => {
+      document.getElementById('btnResetDefault').click();
+      closeSettings();
+    });
+
+    // Initial boot (safe for mobile & deferred icons)
+    try {
+      applyTheme(isDark, false);
+      renderAll(true);
+      flashProgressBar();
+    } catch (e) {
+      const sp = document.getElementById('splashScreen');
+      if (sp) sp.classList.add('splash-done');
+    }
+    window.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) lucide.createIcons();
+    });
+    window.addEventListener('load', () => {
+      if (window.lucide) lucide.createIcons();
+      updateSlidingPill();
+      initScrollReveal();
+    });
+    setTimeout(() => {
+      updateSlidingPill();
+      initScrollReveal();
+      document.querySelectorAll('.reveal-card').forEach(el => el.classList.add('revealed'));
+    }, 350);
   </script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+</script>
 </body>
 </html>
