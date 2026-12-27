@@ -602,7 +602,7 @@
           <div class="glass-panel hero-float rounded-2xl p-4 sm:p-5 lg:w-72 shrink-0 text-white space-y-2.5 shadow-2xl">
             <div class="flex items-center justify-between">
               <span class="text-[10px] font-bold uppercase tracking-widest text-[#FAD7A0]">Rekomendasi Utama</span>
-              <span class="px-2 py-0.5 rounded-full bg-gradient-to-r from-[#C67D3B] to-[#E09349] text-[10px] font-extrabold text-white shadow-sm">RANK #1</span>
+              <span class="whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full bg-gradient-to-r from-[#C67D3B] to-[#E09349] text-[10px] font-extrabold text-white shadow-sm">RANK #1</span>
             </div>
             <div id="heroWinnerName" class="text-lg font-extrabold leading-snug text-white">-</div>
             <div class="flex items-end justify-between pt-1">
@@ -629,10 +629,10 @@
           <span>Preset Strategi Cepat:</span>
         </div>
         <div id="scenarioPills" class="flex flex-wrap items-center gap-1.5">
-          <button data-preset="balanced" class="scenario-pill active px-3 py-1.5 rounded-full text-xs font-semibold border theme-border theme-subtle theme-text-sec">Seimbang (Standar)</button>
-          <button data-preset="traffic" class="scenario-pill px-3 py-1.5 rounded-full text-xs font-semibold border theme-border theme-subtle theme-text-sec">Fokus Ramai</button>
-          <button data-preset="lowcost" class="scenario-pill px-3 py-1.5 rounded-full text-xs font-semibold border theme-border theme-subtle theme-text-sec">Hemat Biaya Sewa</button>
-          <button data-preset="lowcomp" class="scenario-pill px-3 py-1.5 rounded-full text-xs font-semibold border theme-border theme-subtle theme-text-sec">Minim Kompetitor</button>
+          <button data-preset="balanced" class="scenario-pill active whitespace-nowrap shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border theme-border theme-subtle theme-text-sec">Seimbang (Standar)</button>
+          <button data-preset="traffic" class="scenario-pill whitespace-nowrap shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border theme-border theme-subtle theme-text-sec">Fokus Ramai</button>
+          <button data-preset="lowcost" class="scenario-pill whitespace-nowrap shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border theme-border theme-subtle theme-text-sec">Hemat Biaya Sewa</button>
+          <button data-preset="lowcomp" class="scenario-pill whitespace-nowrap shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border theme-border theme-subtle theme-text-sec">Minim Kompetitor</button>
         </div>
       </div>
 
@@ -713,23 +713,23 @@
       <!-- Charts Grid -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <div class="coffee-card reveal-card p-5">
-          <div class="flex items-center justify-between mb-3">
-            <div>
+          <div class="flex items-start justify-between gap-3 mb-4">
+            <div class="min-w-0">
               <h2 class="text-sm font-bold theme-text">Grafik Nilai Preferensi (Vᵢ)</h2>
-              <p class="text-xs theme-text-muted">Nilai mendekati 1 menandakan kesesuaian tertinggi dengan profil ideal.</p>
+              <p class="text-xs theme-text-muted mt-0.5">Nilai mendekati 1 menandakan kesesuaian tertinggi dengan profil ideal.</p>
             </div>
-            <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-amber-500/15 text-[#C67D3B]">Skor Akhir</span>
+            <span class="whitespace-nowrap shrink-0 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-amber-500/15 text-[#C67D3B] border border-[#C67D3B]/25">Skor Akhir</span>
           </div>
           <div id="chartPrefWrap" class="w-full pt-1"></div>
         </div>
 
         <div class="coffee-card reveal-card p-5" style="transition-delay:80ms">
-          <div class="flex items-center justify-between mb-3">
-            <div>
+          <div class="flex items-start justify-between gap-3 mb-4">
+            <div class="min-w-0">
               <h2 class="text-sm font-bold theme-text">Perbandingan Jarak Ideal (D⁺ vs D⁻)</h2>
-              <p class="text-xs theme-text-muted">Lokasi optimal memiliki D⁺ (jarak ke ideal) kecil dan D⁻ besar.</p>
+              <p class="text-xs theme-text-muted mt-0.5">Lokasi optimal memiliki D⁺ (jarak ke ideal) kecil dan D⁻ besar.</p>
             </div>
-            <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full theme-subtle theme-text-sec">Euclidean Distance</span>
+            <span class="whitespace-nowrap shrink-0 text-[11px] font-semibold px-2.5 py-1 rounded-full theme-subtle theme-text-sec border theme-border">Euclidean Distance</span>
           </div>
           <div id="chartDistWrap" class="w-full pt-1"></div>
         </div>
@@ -909,7 +909,7 @@
         <div class="coffee-card p-5 lg:col-span-2 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h3 class="text-sm font-bold theme-text">Perbandingan Baseline vs Skenario Baru</h3>
-            <span id="stabilityBadge" class="px-2.5 py-1 rounded-full text-xs font-bold"></span>
+            <span id="stabilityBadge" class="whitespace-nowrap shrink-0 px-2.5 py-1 rounded-full text-xs font-bold"></span>
           </div>
           <div class="table-scroll">
             <table class="w-full text-left text-xs sm:text-sm">
@@ -1042,7 +1042,7 @@
                 <div class="font-bold theme-text flex items-center gap-1.5"><i data-lucide="sparkles" class="w-3.5 h-3.5 text-[#E09349]"></i> Animasi Ikon Kopi</div>
                 <div class="text-[11px] theme-text-muted">Ikon SVG mengambang halus di latar</div>
               </div>
-              <span id="ambientStatusBadge" class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 border border-emerald-500/30">Aktif</span>
+              <span id="ambientStatusBadge" class="whitespace-nowrap shrink-0 text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 border border-emerald-500/30">Aktif</span>
             </button>
           </div>
 
@@ -1052,7 +1052,7 @@
             <div class="flex gap-2">
               <button id="btnToggleSplash" type="button" class="flex-1 p-2.5 rounded-xl border theme-border theme-tint hover:border-[#C67D3B] flex items-center justify-between transition">
                 <span class="font-bold theme-text text-xs">Splash Awal</span>
-                <span id="splashStatusBadge" class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 border border-emerald-500/30">Aktif</span>
+                <span id="splashStatusBadge" class="whitespace-nowrap shrink-0 text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 border border-emerald-500/30">Aktif</span>
               </button>
               <button id="btnReplaySplash" type="button" class="px-3 py-2.5 rounded-xl border theme-border theme-tint hover:border-[#C67D3B] theme-text text-xs font-semibold flex items-center gap-1.5 transition" title="Putar ulang animasi pembuka">
                 <i data-lucide="play" class="w-3.5 h-3.5 text-[#E09349]"></i> Putar
@@ -1075,7 +1075,7 @@
               <div class="font-bold theme-text">Efek Konfeti & Animasi</div>
               <div class="text-[11px] theme-text-muted">Tampilkan selebrasi saat hitung ulang</div>
             </div>
-            <button id="btnToggleConfetti" type="button" class="px-3 py-1 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-500 border border-emerald-500/30">Aktif</button>
+            <button id="btnToggleConfetti" type="button" class="whitespace-nowrap shrink-0 px-3 py-1 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-500 border border-emerald-500/30">Aktif</button>
           </div>
 
           <!-- Manajemen Data -->
@@ -1504,8 +1504,8 @@
 
         distWrap.innerHTML = `
           <div class="flex flex-wrap items-center justify-center gap-4 text-[11px] theme-text-sec mb-3">
-            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background:${dPosColor}"></span> D⁺ (ke Ideal Positif)</span>
-            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background:${dNegColor}"></span> D⁻ (ke Ideal Negatif)</span>
+            <span class="inline-flex items-center gap-1.5 whitespace-nowrap"><span class="w-2.5 h-2.5 rounded-full inline-block shrink-0" style="background:${dPosColor}"></span> D⁺ (Ideal Positif)</span>
+            <span class="inline-flex items-center gap-1.5 whitespace-nowrap"><span class="w-2.5 h-2.5 rounded-full inline-block shrink-0" style="background:${dNegColor}"></span> D⁻ (Ideal Negatif)</span>
           </div>
           <div class="relative pt-2 pb-1">
             <!-- Horizontal guide lines -->
@@ -1514,7 +1514,7 @@
               <div class="border-t border-dashed theme-border relative"><span class="absolute -top-2.5 left-0 text-[9px] font-mono theme-text-muted">${(ceilVal / 2).toFixed(2)}</span></div>
               <div class="border-t theme-border relative"><span class="absolute -top-2.5 left-0 text-[9px] font-mono theme-text-muted">0.00</span></div>
             </div>
-            <div class="relative z-10 grid gap-2 sm:gap-3 items-end pl-7 pr-1" style="grid-template-columns: repeat(${colsCount}, minmax(0, 1fr));">
+            <div class="relative z-10 grid gap-2 sm:gap-3 items-end pl-9 pr-1" style="grid-template-columns: repeat(${colsCount}, minmax(0, 1fr));">
               ${colsHtml}
             </div>
           </div>`;
@@ -2588,8 +2588,8 @@
       if (!badge) return;
       badge.textContent = splashEnabled ? 'Aktif' : 'Nonaktif';
       badge.className = splashEnabled
-        ? 'text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 border border-emerald-500/30'
-        : 'text-[10px] font-bold uppercase px-2 py-0.5 rounded-full theme-subtle theme-text-muted border theme-border';
+        ? 'whitespace-nowrap shrink-0 text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 border border-emerald-500/30'
+        : 'whitespace-nowrap shrink-0 text-[10px] font-bold uppercase px-2 py-0.5 rounded-full theme-subtle theme-text-muted border theme-border';
     }
     updateSplashBadge();
 
@@ -2621,8 +2621,8 @@
       if (badge) {
         badge.textContent = enabled ? 'Aktif' : 'Nonaktif';
         badge.className = enabled
-          ? 'text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 border border-emerald-500/30'
-          : 'text-[10px] font-bold uppercase px-2 py-0.5 rounded-full theme-subtle theme-text-muted border theme-border';
+          ? 'whitespace-nowrap shrink-0 text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 border border-emerald-500/30'
+          : 'whitespace-nowrap shrink-0 text-[10px] font-bold uppercase px-2 py-0.5 rounded-full theme-subtle theme-text-muted border theme-border';
       }
       try { localStorage.setItem(AMBIENT_KEY, enabled ? '1' : '0'); } catch (_) {}
     }
