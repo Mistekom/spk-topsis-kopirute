@@ -485,7 +485,7 @@
         </div>
         <div class="flex items-center gap-2 min-w-0">
           <span class="font-display font-extrabold text-lg sm:text-[19px] tracking-tight theme-text group-hover:text-[#E09349] transition-colors truncate">KopiRute</span>
-          <span class="text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-md border border-[#E09349]/35 bg-[#E09349]/10 text-[#E09349]">TOPSIS</span>
+          <span class="hidden sm:inline-block text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-md border border-[#E09349]/35 bg-[#E09349]/10 text-[#E09349]">TOPSIS</span>
         </div>
       </button>
 
@@ -507,7 +507,7 @@
       </nav>
 
       <!-- Actions -->
-      <div class="flex items-center gap-2 shrink-0">
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
         <button id="btnThemeToggle" class="p-2 rounded-lg theme-subtle border theme-text hover:border-[#C67D3B] transition flex items-center justify-center" title="Ganti Tema Gelap / Terang" aria-label="Ganti Tema Gelap atau Terang">
           <i id="iconThemeSun" data-lucide="sun" class="w-4 h-4 text-[#E09349] hidden"></i>
           <i id="iconThemeMoon" data-lucide="moon" class="w-4 h-4 text-[#C67D3B]"></i>
@@ -709,7 +709,7 @@
             </div>
             <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-amber-500/15 text-[#C67D3B]">Skor Akhir</span>
           </div>
-          <div class="relative h-72">
+          <div id="chartPrefWrap" class="relative h-72 w-full" style="height:288px;min-height:260px;">
             <canvas id="chartPreference"></canvas>
           </div>
         </div>
@@ -722,7 +722,7 @@
             </div>
             <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full theme-subtle theme-text-sec">Euclidean Distance</span>
           </div>
-          <div class="relative h-72">
+          <div id="chartDistWrap" class="relative h-72 w-full" style="height:288px;min-height:260px;">
             <canvas id="chartDistance"></canvas>
           </div>
         </div>
@@ -1421,63 +1421,133 @@
     function getChartPalette() {
       return isDark
         ? { grid: 'rgba(255,255,255,0.08)', text: '#E6D6C6', muted: '#A6907E', barAlt: '#6E4B35', barPos: '#5C4334' }
-        : { grid: '#F2EAE0', text: '#23140C', muted: '#7A6356', barAlt: '#462819', barPos: '#23140C' };
+        : { grid: '#E2D2BE', text: '#2B180E', muted: '#7A5942', barAlt: '#6B4229', barPos: '#3B2314' };
+    }
+
+    function renderFallbackCharts(res) {
+      const prefWrap = document.getElementById('chartPrefWrap');
+      const distWrap = document.getElementById('chartDistWrap');
+      if (prefWrap) {
+        prefWrap.style.height = 'auto';
+        prefWrap.innerHTML = `<div class="space-y-3 py-1">` + res.ranked.map((r, i) => {
+          const pct = Math.max(4, Math.min(100, Math.round(r.pref * 100)));
+          const barCol = i === 0 ? 'bg-gradient-to-r from-[#C67D3B] to-[#F0A85C]' : 'bg-[#6E4B35]';
+          return `<div>
+            <div class="flex items-center justify-between text-xs mb-1 gap-2">
+              <span class="font-semibold theme-text truncate">${r.id} · ${escapeHtml(r.name)}</span>
+              <span class="font-mono font-bold ${i === 0 ? 'text-[#E09349]' : 'theme-text-sec'} shrink-0">${r.pref.toFixed(4)}</span>
+            </div>
+            <div class="w-full h-3.5 rounded-full theme-subtle overflow-hidden">
+              <div class="h-full rounded-full ${barCol} transition-all duration-500" style="width:${pct}%"></div>
+            </div>
+          </div>`;
+        }).join('') + `</div>`;
+      }
+      if (distWrap) {
+        const maxD = Math.max(0.01, ...res.results.flatMap(r => [r.dPos, r.dNeg]));
+        distWrap.style.height = 'auto';
+        distWrap.innerHTML = `<div class="flex items-center justify-center gap-4 text-[11px] theme-text-sec mb-4">
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#5C4334] inline-block"></span> D⁺ (Ideal Positif)</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#E09349] inline-block"></span> D⁻ (Ideal Negatif)</span>
+          </div>
+          <div class="grid grid-cols-6 gap-2 items-end h-52 pt-2 px-1">` + res.results.map(r => {
+            const hPos = Math.max(8, Math.round((r.dPos / maxD) * 100));
+            const hNeg = Math.max(8, Math.round((r.dNeg / maxD) * 100));
+            return `<div class="flex flex-col items-center h-full justify-end gap-1.5">
+              <div class="flex items-end gap-1 w-full justify-center h-40">
+                <div class="w-3.5 sm:w-4 rounded-t-md bg-[#5C4334]" style="height:${hPos}%" title="${r.id} D+: ${r.dPos.toFixed(4)}"></div>
+                <div class="w-3.5 sm:w-4 rounded-t-md bg-[#E09349]" style="height:${hNeg}%" title="${r.id} D-: ${r.dNeg.toFixed(4)}"></div>
+              </div>
+              <span class="text-[11px] font-bold theme-text font-mono">${r.id}</span>
+            </div>`;
+          }).join('') + `</div>`;
+      }
     }
 
     function renderDashboardCharts(res) {
-      const pal = getChartPalette();
-      const ctx1 = document.getElementById('chartPreference').getContext('2d');
-      if (chartPref) chartPref.destroy();
-      chartPref = new Chart(ctx1, {
-        type: 'bar',
-        data: {
-          labels: res.ranked.map(r => `${r.id} · ${r.name}`),
-          datasets: [{
-            label: 'Nilai Preferensi (Vᵢ)',
-            data: res.ranked.map(r => Number(r.pref.toFixed(4))),
-            backgroundColor: res.ranked.map((r, i) => i === 0 ? '#E09349' : pal.barAlt),
-            borderRadius: 8,
-            barThickness: 22
-          }]
-        },
-        options: {
-          indexAxis: 'y',
-          responsive: true,
-          maintainAspectRatio: false,
-          animation: { duration: 600, easing: 'easeOutQuart' },
-          plugins: {
-            legend: { display: false },
-            tooltip: { callbacks: { label: ctx => ` Preferensi Vᵢ: ${ctx.parsed.x.toFixed(4)}` } }
-          },
-          scales: {
-            x: { min: 0, max: 1, grid: { color: pal.grid }, ticks: { font: { size: 11 }, color: pal.muted } },
-            y: { grid: { display: false }, ticks: { font: { size: 11, weight: '600' }, color: pal.text } }
-          }
-        }
-      });
+      if (typeof window.Chart === 'undefined') {
+        renderFallbackCharts(res);
+        return;
+      }
+      const c1 = document.getElementById('chartPreference');
+      const c2 = document.getElementById('chartDistance');
+      if (!c1 || !c2) {
+        renderFallbackCharts(res);
+        return;
+      }
+      try {
+        const pal = getChartPalette();
+        const isMobile = window.innerWidth < 640;
+        const prefLabels = res.ranked.map(r => {
+          if (!isMobile) return `${r.id} · ${r.name}`;
+          const shortName = r.name.length > 13 ? r.name.slice(0, 13) + '…' : r.name;
+          return `${r.id} · ${shortName}`;
+        });
 
-      const ctx2 = document.getElementById('chartDistance').getContext('2d');
-      if (chartDist) chartDist.destroy();
-      chartDist = new Chart(ctx2, {
-        type: 'bar',
-        data: {
-          labels: res.results.map(r => r.id),
-          datasets: [
-            { label: 'D⁺ (ke Ideal Positif)', data: res.results.map(r => Number(r.dPos.toFixed(4))), backgroundColor: pal.barPos, borderRadius: 6 },
-            { label: 'D⁻ (ke Ideal Negatif)', data: res.results.map(r => Number(r.dNeg.toFixed(4))), backgroundColor: '#E09349', borderRadius: 6 }
-          ]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          animation: { duration: 600, easing: 'easeOutQuart' },
-          plugins: { legend: { position: 'top', labels: { font: { size: 11 }, color: pal.text, usePointStyle: true, boxWidth: 8 } } },
-          scales: {
-            y: { beginAtZero: true, grid: { color: pal.grid }, ticks: { font: { size: 11 }, color: pal.muted } },
-            x: { grid: { display: false }, ticks: { font: { size: 11, weight: '600' }, color: pal.text } }
+        const ctx1 = c1.getContext('2d');
+        if (chartPref) chartPref.destroy();
+        chartPref = new Chart(ctx1, {
+          type: 'bar',
+          data: {
+            labels: prefLabels,
+            datasets: [{
+              label: 'Nilai Preferensi (Vᵢ)',
+              data: res.ranked.map(r => Number(r.pref.toFixed(4))),
+              backgroundColor: res.ranked.map((r, i) => i === 0 ? '#E09349' : pal.barAlt),
+              borderRadius: 8,
+              barThickness: isMobile ? 16 : 22
+            }]
+          },
+          options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: { duration: 550, easing: 'easeOutQuart' },
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  title: items => {
+                    const idx = items[0]?.dataIndex ?? 0;
+                    const item = res.ranked[idx];
+                    return item ? `${item.id} · ${item.name}` : '';
+                  },
+                  label: ctx => ` Preferensi Vᵢ: ${ctx.parsed.x.toFixed(4)}`
+                }
+              }
+            },
+            scales: {
+              x: { min: 0, max: 1, grid: { color: pal.grid }, ticks: { font: { size: isMobile ? 10 : 11 }, color: pal.muted } },
+              y: { grid: { display: false }, ticks: { font: { size: isMobile ? 10 : 11, weight: '600' }, color: pal.text } }
+            }
           }
-        }
-      });
+        });
+
+        const ctx2 = c2.getContext('2d');
+        if (chartDist) chartDist.destroy();
+        chartDist = new Chart(ctx2, {
+          type: 'bar',
+          data: {
+            labels: res.results.map(r => r.id),
+            datasets: [
+              { label: isMobile ? 'D⁺ (Positif)' : 'D⁺ (ke Ideal Positif)', data: res.results.map(r => Number(r.dPos.toFixed(4))), backgroundColor: pal.barPos, borderRadius: 6 },
+              { label: isMobile ? 'D⁻ (Negatif)' : 'D⁻ (ke Ideal Negatif)', data: res.results.map(r => Number(r.dNeg.toFixed(4))), backgroundColor: '#E09349', borderRadius: 6 }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: { duration: 550, easing: 'easeOutQuart' },
+            plugins: { legend: { position: 'top', labels: { font: { size: isMobile ? 10 : 11 }, color: pal.text, usePointStyle: true, boxWidth: 8 } } },
+            scales: {
+              y: { beginAtZero: true, grid: { color: pal.grid }, ticks: { font: { size: isMobile ? 10 : 11 }, color: pal.muted } },
+              x: { grid: { display: false }, ticks: { font: { size: 11, weight: '600' }, color: pal.text } }
+            }
+          }
+        });
+      } catch (err) {
+        renderFallbackCharts(res);
+      }
     }
 
     function renderInputTables(res) {
@@ -2643,7 +2713,13 @@
     window.addEventListener('DOMContentLoaded', () => {
       if (window.lucide) lucide.createIcons();
     });
+    let _resizeTimer = null;
+    window.addEventListener('resize', () => {
+      clearTimeout(_resizeTimer);
+      _resizeTimer = setTimeout(() => { try { renderAll(false); } catch (_) {} }, 180);
+    });
     window.addEventListener('load', () => {
+      try { renderAll(false); } catch (_) {}
       if (window.lucide) lucide.createIcons();
       updateSlidingPill();
       initScrollReveal();
