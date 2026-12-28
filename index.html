@@ -476,11 +476,35 @@
       .coffee-card { box-shadow: none !important; break-inside: avoid; }
     }
   </style>
-  <link rel="manifest" href="./manifest.json?v=20" />
+  <link rel="manifest" href="./manifest.json?v=21" />
   <meta name="theme-color" content="#120D0A" />
-  <link rel="apple-touch-icon" href="./icon-192.png?v=20" />
+  <link rel="apple-touch-icon" href="./icon-192.png?v=21" />
 </head>
 <body class="min-h-screen flex flex-col">
+  <!-- Splash Screen Intro -->
+  <div id="splashScreen" role="status" aria-label="Memuat KopiRute">
+    <div class="relative flex flex-col items-center px-6 text-center">
+      <div class="splash-logo-wrap w-20 h-20 rounded-3xl brand-logo-badge flex items-center justify-center shadow-2xl mb-5">
+        <svg viewBox="0 0 48 48" class="w-12 h-12 overflow-visible" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <g class="splash-steam">
+            <path d="M21.5 18.5C18.5 15.2 25.5 12.2 22 8" class="brand-logo-steam" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M27.5 17.5C25 14.8 30.8 12.4 28 9" class="brand-logo-steam" stroke-width="2.2" stroke-linecap="round" opacity="0.82"/>
+          </g>
+          <path d="M12.5 22.5H31.5V28.5C31.5 33.47 27.47 37.5 22.5 37.5H21.5C16.53 37.5 12.5 33.47 12.5 28.5V22.5Z" class="brand-logo-cup" stroke-width="2.9" stroke-linejoin="round"/>
+          <path d="M31.5 24.5H34.2C36.6 24.5 38.2 26.2 38.2 28.4C38.2 30.6 36.6 32.3 34.2 32.3H31.3" class="brand-logo-cup" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M9.5 41.2C15.5 43.2 29.5 43.2 36.5 40.6" class="brand-logo-saucer" stroke-width="2.8" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="splash-text-wrap space-y-1.5">
+        <div class="font-display font-extrabold text-2xl tracking-tight theme-text">KopiRute <span class="text-[#C67D3B]">Analytics</span></div>
+        <div class="text-xs theme-text-muted tracking-wide">Sistem Pendukung Keputusan · Metode TOPSIS</div>
+      </div>
+      <div class="mt-6 w-44 h-1 rounded-full theme-subtle overflow-hidden">
+        <div id="splashBarFill" class="splash-bar-fill h-full rounded-full" style="background: linear-gradient(90deg, #C67D3B, #E09349);"></div>
+      </div>
+    </div>
+  </div>
+
   <div id="topProgressBar"></div>
 
   <!-- Sticky Header -->
@@ -2595,6 +2619,18 @@
     });
 
     // Settings Drawer Controls
+
+    // Splash Screen Intro (clean auto-dismiss, click-to-skip)
+    (function() {
+      const sp = document.getElementById('splashScreen');
+      if (!sp) return;
+      const dismiss = () => sp.classList.add('splash-done');
+      const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (prefersReduced) { dismiss(); return; }
+      const timer = setTimeout(dismiss, 2100);
+      sp.addEventListener('click', () => { clearTimeout(timer); dismiss(); });
+    })();
+
     // Initial boot (safe for mobile & deferred icons)
     try {
       applyTheme(isDark, false);
