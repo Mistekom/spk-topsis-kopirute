@@ -461,10 +461,24 @@
       border: 1px solid rgba(224, 147, 73, 0.35);
       box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55);
     }
+
+    /* Smooth Modal Pop-In & Print Polish */
+    @keyframes modalPopIn {
+      from { opacity: 0; transform: scale(0.96) translateY(8px); }
+      to   { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .modal-pop {
+      animation: modalPopIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @media print {
+      header, footer, #toastContainer, #chartTooltip, #anabulTooltip, #mobileNav { display: none !important; }
+      body { background: #FFFFFF !important; color: #111111 !important; }
+      .coffee-card { box-shadow: none !important; break-inside: avoid; }
+    }
   </style>
-  <link rel="manifest" href="./manifest.json?v=19" />
+  <link rel="manifest" href="./manifest.json?v=20" />
   <meta name="theme-color" content="#120D0A" />
-  <link rel="apple-touch-icon" href="./icon-192.png?v=19" />
+  <link rel="apple-touch-icon" href="./icon-192.png?v=20" />
 </head>
 <body class="min-h-screen flex flex-col">
   <div id="topProgressBar"></div>
@@ -944,8 +958,8 @@
   </footer>
 
   <!-- Modal Tentang Kami -->
-  <div id="teamModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="teamModalTitle">
-    <div class="theme-surface border rounded-2xl max-w-md w-full shadow-2xl overflow-hidden">
+  <div id="teamModal" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-md flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="teamModalTitle">
+    <div class="coffee-card modal-pop border rounded-2xl max-w-md w-full shadow-2xl overflow-hidden" style="background: var(--bg-surface);">
       <div class="px-5 py-4 border-b theme-border flex items-center justify-between gap-3">
         <div class="flex items-center gap-2.5">
           <span class="w-8 h-8 rounded-xl bg-[#C67D3B]/15 text-[#C67D3B] flex items-center justify-center shrink-0">
@@ -1016,7 +1030,7 @@
 
 
   <!-- Modal Tambah Kriteria / Alternatif -->
-  <div id="appModal" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-4">
+  <div id="appModal" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-md flex items-center justify-center p-4">
     <div class="modal-pop coffee-card max-w-md w-full p-5 space-y-4 shadow-2xl">
       <div class="flex items-center justify-between">
         <h3 id="modalTitle" class="text-base font-bold theme-text">Tambah Data</h3>
@@ -1029,8 +1043,8 @@
   </div>
 
   <!-- Modal Panduan Cara Kerja TOPSIS -->
-  <div id="guideModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="modal-pop coffee-card max-w-2xl w-full max-h-[85vh] flex flex-col overflow-hidden shadow-2xl">
+  <div id="guideModal" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="modal-pop modal-pop coffee-card max-w-2xl w-full max-h-[85vh] flex flex-col overflow-hidden shadow-2xl">
       <div class="px-6 py-4 bg-gradient-to-r from-[#23140C] to-[#4A2815] text-white flex items-center justify-between">
         <div class="flex items-center gap-2.5">
           <i data-lucide="book-open" class="w-5 h-5 text-[#FAD7A0]"></i>
@@ -1447,6 +1461,11 @@
         });
         el.addEventListener('mousemove', moveTip);
         el.addEventListener('mouseleave', () => tip.classList.add('hidden'));
+        el.addEventListener('click', () => {
+          tip.classList.add('hidden');
+          switchTab('steps');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
       });
     }
 
