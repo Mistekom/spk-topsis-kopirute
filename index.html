@@ -358,17 +358,27 @@
     #desktopNav .nav-btn:hover {
       color: var(--text-primary);
     }
+    #desktopNav .nav-btn:focus {
+      outline: none;
+    }
+    #desktopNav .nav-btn:focus-visible {
+      outline: 2px solid #C67D3B;
+      outline-offset: -2px;
+      border-radius: 6px;
+    }
     #desktopNav .nav-btn.active {
-      color: #B86B2B;
+      color: #9E5218 !important;
+      font-weight: 700;
     }
     html.dark #desktopNav .nav-btn.active {
-      color: #E09349;
+      color: #F0A85C !important;
+      font-weight: 700;
     }
     #navSlidingPill {
       position: absolute;
       bottom: -1px;
       left: 0;
-      height: 2.5px;
+      height: 3px;
       border-radius: 9999px;
       background: linear-gradient(90deg, #C67D3B 0%, #E09349 100%);
       transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
@@ -376,7 +386,7 @@
       z-index: 2;
     }
     #desktopNav .nav-btn { position: relative; z-index: 1; background: transparent !important; box-shadow: none !important; }
-    #desktopNav .nav-btn.active { color: #FFFFFF; }
+    
     .drawer-panel {
       transform: translateX(100%);
       transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
@@ -405,10 +415,56 @@
       transition: width 0.32s ease, opacity 0.3s ease;
       pointer-events: none;
     }
+
+    /* Interactive Chart Hover & Floating Tooltip */
+    .chart-hover-row {
+      transition: background-color 0.18s ease, transform 0.18s ease;
+    }
+    .chart-hover-row:hover {
+      background-color: rgba(198, 125, 59, 0.10);
+      transform: translateX(3px);
+    }
+    .chart-hover-row:hover .chart-bar-fill {
+      filter: brightness(1.12);
+    }
+    .chart-hover-col {
+      transition: background-color 0.18s ease, transform 0.18s ease;
+    }
+    .chart-hover-col:hover {
+      background-color: rgba(198, 125, 59, 0.10);
+      transform: translateY(-2px);
+    }
+    .chart-hover-col:hover .chart-col-bar {
+      filter: brightness(1.14);
+      transform: scaleX(1.08);
+    }
+    .chart-tooltip {
+      position: fixed;
+      z-index: 60;
+      pointer-events: none;
+      min-width: 210px;
+      max-width: 260px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 11px;
+      line-height: 1.45;
+      background: rgba(251, 246, 238, 0.96);
+      color: #2B180E;
+      border: 1px solid rgba(184, 107, 43, 0.32);
+      box-shadow: 0 12px 30px rgba(43, 24, 14, 0.18);
+      backdrop-filter: blur(10px);
+      transition: opacity 0.14s ease, transform 0.14s ease;
+    }
+    html.dark .chart-tooltip {
+      background: rgba(24, 17, 13, 0.96);
+      color: #F6EFE6;
+      border: 1px solid rgba(224, 147, 73, 0.35);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55);
+    }
   </style>
-  <link rel="manifest" href="./manifest.json?v=18" />
+  <link rel="manifest" href="./manifest.json?v=19" />
   <meta name="theme-color" content="#120D0A" />
-  <link rel="apple-touch-icon" href="./icon-192.png?v=18" />
+  <link rel="apple-touch-icon" href="./icon-192.png?v=19" />
 </head>
 <body class="min-h-screen flex flex-col">
   <div id="topProgressBar"></div>
@@ -1030,6 +1086,9 @@
     </div>
   </div>
 
+  <!-- Interactive Chart Tooltip -->
+  <div id="chartTooltip" class="chart-tooltip hidden"></div>
+
   <!-- Toast Container -->
   <div id="toastContainer" class="fixed bottom-5 right-5 z-50 space-y-2 pointer-events-none"></div>
 
@@ -1365,11 +1424,38 @@
         .replace(/'/g, '&#39;');
     }
 
+    function bindChartTooltips(container) {
+      const tip = document.getElementById('chartTooltip');
+      if (!tip || !container) return;
+      const moveTip = (e) => {
+        const pad = 14;
+        const tw = tip.offsetWidth || 220;
+        const th = tip.offsetHeight || 110;
+        let x = e.clientX + pad;
+        let y = e.clientY - th / 2;
+        if (x + tw > window.innerWidth - 10) x = e.clientX - tw - pad;
+        if (y < 10) y = 10;
+        if (y + th > window.innerHeight - 10) y = window.innerHeight - th - 10;
+        tip.style.left = x + 'px';
+        tip.style.top = y + 'px';
+      };
+      container.querySelectorAll('[data-tip-html]').forEach(el => {
+        el.addEventListener('mouseenter', (e) => {
+          tip.innerHTML = el.getAttribute('data-tip-html');
+          tip.classList.remove('hidden');
+          moveTip(e);
+        });
+        el.addEventListener('mousemove', moveTip);
+        el.addEventListener('mouseleave', () => tip.classList.add('hidden'));
+      });
+    }
+
     function renderDashboardCharts(res) {
       const prefWrap = document.getElementById('chartPrefWrap');
       const distWrap = document.getElementById('chartDistWrap');
+      const topPref = res.ranked[0] ? res.ranked[0].pref : 0;
 
-      // 1. Horizontal Preference (Vi) Bar Chart — 100% native DOM (never blank on mobile!)
+      // 1. Horizontal Preference (Vi) Bar Chart with Hover Animation & Floating Tooltip
       if (prefWrap) {
         const rowsHtml = res.ranked.map((r, i) => {
           const pct = Math.max(3, Math.min(100, (r.pref * 100)));
@@ -1377,33 +1463,43 @@
           const barStyle = isWin
             ? 'background: linear-gradient(90deg, #C67D3B 0%, #E09349 55%, #F4B974 100%);'
             : (isDark ? 'background: #6E4B35;' : 'background: #6B4229;');
-          const valColor = isWin ? 'color: #E09349;' : '';
+          const valColor = isWin ? 'color: #C67D3B;' : '';
+          const gapText = isWin ? '<span style="color:#10B981;font-weight:700;">Peringkat #1 Terbaik</span>' : `Selisih dari #1: <strong>-${(topPref - r.pref).toFixed(4)}</strong>`;
+          const tipHtml = `
+            <div style="font-weight:700;margin-bottom:4px;">#${r.rank} · ${r.id} ${escapeHtml(r.name)}</div>
+            <div style="display:flex;justify-content:space-between;gap:12px;"><span>Skor Preferensi (Vᵢ)</span><strong style="color:#C67D3B;font-family:monospace;">${r.pref.toFixed(6)}</strong></div>
+            <div style="display:flex;justify-content:space-between;gap:12px;"><span>Jarak Ideal Positif (D⁺)</span><strong style="font-family:monospace;">${r.dPos.toFixed(4)}</strong></div>
+            <div style="display:flex;justify-content:space-between;gap:12px;"><span>Jarak Ideal Negatif (D⁻)</span><strong style="font-family:monospace;">${r.dNeg.toFixed(4)}</strong></div>
+            <div style="margin-top:5px;padding-top:4px;border-top:1px solid rgba(184,107,43,0.22);font-size:10px;">${gapText}</div>
+          `.replace(/"/g, '&quot;');
+
           return `
-            <div class="group">
-              <div class="flex items-center justify-between gap-2 text-xs mb-1">
+            <div class="group chart-hover-row cursor-pointer px-2.5 py-2 -mx-2.5 rounded-xl" data-tip-html="${tipHtml}">
+              <div class="flex items-center justify-between gap-2 text-xs mb-1.5">
                 <div class="flex items-center gap-1.5 min-w-0">
-                  <span class="inline-flex items-center justify-center w-5 h-5 rounded-md text-[10px] font-bold font-mono shrink-0 ${isWin ? 'bg-[#E09349]/20 text-[#E09349] border border-[#E09349]/40' : 'theme-subtle theme-text-muted'}">#${r.rank}</span>
+                  <span class="inline-flex items-center justify-center w-5 h-5 rounded-md text-[10px] font-bold font-mono shrink-0 ${isWin ? 'bg-[#E09349]/20 text-[#C67D3B] border border-[#E09349]/40' : 'theme-subtle theme-text-muted'}">#${r.rank}</span>
                   <span class="font-semibold theme-text truncate">${r.id} · ${escapeHtml(r.name)}</span>
                 </div>
                 <span class="font-mono font-bold text-xs shrink-0 theme-text-sec" style="${valColor}">${r.pref.toFixed(4)}</span>
               </div>
               <div class="w-full h-3.5 rounded-full theme-subtle overflow-hidden">
-                <div class="h-full rounded-full transition-all duration-700 ease-out" style="width:${pct.toFixed(1)}%; ${barStyle}"></div>
+                <div class="chart-bar-fill h-full rounded-full transition-all duration-500 ease-out" style="width:${pct.toFixed(1)}%; ${barStyle}"></div>
               </div>
             </div>`;
         }).join('');
 
         prefWrap.innerHTML = `
-          <div class="space-y-3.5">${rowsHtml}</div>
-          <div class="mt-4 pt-2 border-t theme-border flex justify-between text-[10px] font-mono theme-text-muted">
+          <div class="space-y-1.5">${rowsHtml}</div>
+          <div class="mt-3 pt-2 border-t theme-border flex justify-between text-[10px] font-mono theme-text-muted">
             <span>0.00</span><span>0.25</span><span>0.50</span><span>0.75</span><span>1.00</span>
           </div>`;
+        bindChartTooltips(prefWrap);
       }
 
-      // 2. Grouped Vertical Distance (D+ vs D-) Column Chart — 100% native DOM/Flex (never blank on mobile!)
+      // 2. Grouped Vertical Distance (D+ vs D-) Column Chart with Hover Animation & Floating Tooltip
       if (distWrap) {
         const maxVal = Math.max(0.05, ...res.results.flatMap(r => [r.dPos, r.dNeg]));
-        const ceilVal = Math.ceil(maxVal * 20) / 20; // clean rounded top tick (e.g. 0.15)
+        const ceilVal = Math.ceil(maxVal * 20) / 20;
         const dPosColor = isDark ? '#6B4E3D' : '#3B2314';
         const dNegColor = '#E09349';
         const colsCount = Math.max(1, res.results.length);
@@ -1411,16 +1507,23 @@
         const colsHtml = res.results.map(r => {
           const hPos = Math.max(6, Math.round((r.dPos / ceilVal) * 100));
           const hNeg = Math.max(6, Math.round((r.dNeg / ceilVal) * 100));
+          const tipHtml = `
+            <div style="font-weight:700;margin-bottom:4px;">${r.id} · ${escapeHtml(r.name)} <span style="opacity:0.7;">(Rank #${r.rank})</span></div>
+            <div style="display:flex;justify-content:space-between;gap:12px;"><span>D⁺ (Jarak ke Ideal)</span><strong style="font-family:monospace;">${r.dPos.toFixed(6)}</strong></div>
+            <div style="display:flex;justify-content:space-between;gap:12px;"><span>D⁻ (Jarak ke Negatif)</span><strong style="color:#C67D3B;font-family:monospace;">${r.dNeg.toFixed(6)}</strong></div>
+            <div style="margin-top:5px;padding-top:4px;border-top:1px solid rgba(184,107,43,0.22);display:flex;justify-content:space-between;gap:12px;"><span>Skor Akhir (Vᵢ)</span><strong style="font-family:monospace;">${r.pref.toFixed(4)}</strong></div>
+          `.replace(/"/g, '&quot;');
+
           return `
-            <div class="flex flex-col items-center justify-end h-full min-w-0 group" title="${r.id} · ${escapeHtml(r.name)}&#10;D⁺: ${r.dPos.toFixed(4)} | D⁻: ${r.dNeg.toFixed(4)}">
+            <div class="flex flex-col items-center justify-end h-full min-w-0 group chart-hover-col cursor-pointer px-1 py-1 rounded-xl" data-tip-html="${tipHtml}">
               <div class="w-full flex items-end justify-center gap-1 sm:gap-1.5 h-44 px-0.5">
                 <div class="flex flex-col items-center justify-end h-full flex-1 max-w-[22px]">
                   <span class="text-[9px] font-mono theme-text-muted mb-1 hidden sm:block">${r.dPos.toFixed(2)}</span>
-                  <div class="w-full rounded-t-md transition-all duration-700 ease-out" style="height:${hPos}%; background:${dPosColor};"></div>
+                  <div class="chart-col-bar w-full rounded-t-md transition-all duration-300 ease-out" style="height:${hPos}%; background:${dPosColor};"></div>
                 </div>
                 <div class="flex flex-col items-center justify-end h-full flex-1 max-w-[22px]">
-                  <span class="text-[9px] font-mono font-semibold text-[#E09349] mb-1 hidden sm:block">${r.dNeg.toFixed(2)}</span>
-                  <div class="w-full rounded-t-md transition-all duration-700 ease-out" style="height:${hNeg}%; background:${dNegColor};"></div>
+                  <span class="text-[9px] font-mono font-semibold text-[#C67D3B] mb-1 hidden sm:block">${r.dNeg.toFixed(2)}</span>
+                  <div class="chart-col-bar w-full rounded-t-md transition-all duration-300 ease-out" style="height:${hNeg}%; background:${dNegColor};"></div>
                 </div>
               </div>
               <div class="mt-2 text-[11px] font-bold font-mono theme-text">${r.id}</div>
@@ -1433,16 +1536,16 @@
             <span class="inline-flex items-center gap-1.5 whitespace-nowrap"><span class="w-2.5 h-2.5 rounded-full inline-block shrink-0" style="background:${dNegColor}"></span> D⁻ (Ideal Negatif)</span>
           </div>
           <div class="relative pt-2 pb-1">
-            <!-- Horizontal guide lines -->
             <div class="absolute inset-x-0 top-2 bottom-7 flex flex-col justify-between pointer-events-none">
               <div class="border-t border-dashed theme-border relative"><span class="absolute -top-2.5 left-0 text-[9px] font-mono theme-text-muted">${ceilVal.toFixed(2)}</span></div>
               <div class="border-t border-dashed theme-border relative"><span class="absolute -top-2.5 left-0 text-[9px] font-mono theme-text-muted">${(ceilVal / 2).toFixed(2)}</span></div>
               <div class="border-t theme-border relative"><span class="absolute -top-2.5 left-0 text-[9px] font-mono theme-text-muted">0.00</span></div>
             </div>
-            <div class="relative z-10 grid gap-2 sm:gap-3 items-end pl-9 pr-1" style="grid-template-columns: repeat(${colsCount}, minmax(0, 1fr));">
+            <div class="relative z-10 grid gap-1.5 sm:gap-2 items-end pl-9 pr-1" style="grid-template-columns: repeat(${colsCount}, minmax(0, 1fr));">
               ${colsHtml}
             </div>
           </div>`;
+        bindChartTooltips(distWrap);
       }
     }
 
