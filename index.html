@@ -340,39 +340,40 @@
     .theme-spin {
       transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
     }
-        /* Floating Glass Dock (Desktop Bottom Center) */
+            /* Minimalist Underline Tab Navigation (Desktop Header) */
     #desktopNav {
-      position: fixed;
-      bottom: 20px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 40;
-      padding: 6px;
-      border-radius: 9999px;
-      background: rgba(251, 246, 238, 0.84);
-      border: 1px solid rgba(184, 107, 43, 0.26);
-      box-shadow: 0 12px 34px rgba(43, 24, 14, 0.16), 0 1px 0 rgba(255, 255, 255, 0.72) inset;
-      backdrop-filter: blur(18px) saturate(160%);
-      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      position: relative;
+      height: 100%;
     }
-    html.dark #desktopNav {
-      background: rgba(24, 17, 13, 0.80);
-      border: 1px solid rgba(224, 147, 73, 0.24);
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.52), 0 1px 0 rgba(255, 255, 255, 0.06) inset;
+    #desktopNav .nav-btn {
+      position: relative;
+      z-index: 1;
+      height: 100%;
+      background: transparent !important;
+      box-shadow: none !important;
+      border-radius: 0;
+      color: var(--text-secondary);
+      transition: color 0.2s ease;
     }
-    #desktopNav .nav-btn { position: relative; z-index: 1; background: transparent !important; box-shadow: none !important; border-radius: 9999px; }
-    #desktopNav .nav-btn.active { color: #FFFFFF; }
+    #desktopNav .nav-btn:hover {
+      color: var(--text-primary);
+    }
+    #desktopNav .nav-btn.active {
+      color: #B86B2B;
+    }
+    html.dark #desktopNav .nav-btn.active {
+      color: #E09349;
+    }
     #navSlidingPill {
       position: absolute;
-      top: 6px;
-      bottom: 6px;
+      bottom: -1px;
       left: 0;
+      height: 2.5px;
       border-radius: 9999px;
-      background: linear-gradient(135deg, #C67D3B 0%, #9E5922 100%);
-      box-shadow: 0 4px 16px rgba(198, 125, 59, 0.42);
-      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), width 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      background: linear-gradient(90deg, #C67D3B 0%, #E09349 100%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
       pointer-events: none;
-      z-index: 0;
+      z-index: 2;
     }
     #desktopNav .nav-btn { position: relative; z-index: 1; background: transparent !important; box-shadow: none !important; }
     #desktopNav .nav-btn.active { color: #FFFFFF; }
@@ -405,96 +406,12 @@
       pointer-events: none;
     }
   </style>
-  <link rel="manifest" href="./manifest.json?v=17" />
+  <link rel="manifest" href="./manifest.json?v=18" />
   <meta name="theme-color" content="#120D0A" />
-  <link rel="apple-touch-icon" href="./icon-192.png?v=17" />
+  <link rel="apple-touch-icon" href="./icon-192.png?v=18" />
 </head>
 <body class="min-h-screen flex flex-col">
-  <!-- Splash Screen Intro -->
-  <div id="splashScreen" role="status" aria-label="Memuat KopiRute">
-    <div class="relative flex flex-col items-center">
-      <!-- Visible expanding caramel ring + ambient glow (sharp in both Light & Dark) -->
-      <div class="splash-ripple absolute top-0 w-20 h-20 rounded-3xl border-2 border-[#C67D3B]/55 pointer-events-none"></div>
-      <div class="splash-glow absolute -top-6 w-36 h-36 rounded-full bg-[#C67D3B]/30 blur-2xl pointer-events-none"></div>
-      <!-- Animated Java-style KopiRute Logo -->
-      <div class="splash-logo-wrap brand-logo-badge relative w-20 h-20 rounded-3xl flex items-center justify-center shadow-2xl">
-        <svg viewBox="0 0 48 48" class="w-14 h-14 overflow-visible" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M21.5 18.5C18.5 15.2 25.5 12.2 22 8" class="brand-logo-steam splash-steam" stroke-width="2.8" stroke-linecap="round"/>
-          <path d="M27.5 17.5C25 14.8 30.8 12.4 28 9" class="brand-logo-steam splash-steam" stroke-width="2.4" stroke-linecap="round" style="animation-delay:0.55s"/>
-          <path d="M12.5 22.5H31.5V28.5C31.5 33.47 27.47 37.5 22.5 37.5H21.5C16.53 37.5 12.5 33.47 12.5 28.5V22.5Z" class="brand-logo-cup" stroke-width="3" stroke-linejoin="round"/>
-          <path d="M31.5 24.5H34.2C36.6 24.5 38.2 26.2 38.2 28.4C38.2 30.6 36.6 32.3 34.2 32.3H31.3" class="brand-logo-cup" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M9.5 41.2C15.5 43.2 29.5 43.2 36.5 40.6" class="brand-logo-saucer" stroke-width="2.9" stroke-linecap="round"/>
-        </svg>
-      </div>
-      <!-- Brand Title & Loading Bar -->
-      <div class="splash-text-wrap mt-6 flex flex-col items-center text-center">
-        <div class="flex items-center gap-2.5">
-          <span class="font-display font-extrabold text-2xl tracking-tight theme-text">KopiRute</span>
-          <span class="text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-md border border-[#C67D3B]/50 bg-[#C67D3B]/15 text-[#B45309] dark:text-[#E09349]">TOPSIS</span>
-        </div>
-        <p class="mt-1.5 text-xs font-medium theme-text-muted">Menyiapkan mesin analisis lokasi...</p>
-        <div class="splash-bar-track mt-4 w-48 h-1.5 rounded-full overflow-hidden">
-          <div id="splashBarFill" class="splash-bar-fill h-full w-full rounded-full"></div>
-        </div>
-      </div>
-    </div>
-  </div>
-  <div id="topProgressBar" style="opacity:0"></div>
-
-  <script>setTimeout(function(){var s=document.getElementById('splashScreen');if(s)s.classList.add('splash-done');},4200);</script>
-  <!-- Ambient Floating Coffee & Route SVG Background -->
-  <div id="ambientCoffeeBg" class="ambient-coffee-layer fixed inset-0 z-0 pointer-events-none overflow-hidden select-none" aria-hidden="true">
-    <!-- 1. Top-Left Java Coffee Cup -->
-    <svg class="ambient-icon float-a w-20 h-20 sm:w-24 sm:h-24 top-[11%] left-[1.5%]" style="animation-delay:-2s" viewBox="0 0 48 48" fill="none">
-      <path d="M21.5 18.5C18.5 15.2 25.5 12.2 22 8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-      <path d="M27.5 17.5C25 14.8 30.8 12.4 28 9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" opacity="0.75"/>
-      <path d="M12.5 22.5H31.5V28.5C31.5 33.47 27.47 37.5 22.5 37.5H21.5C16.53 37.5 12.5 33.47 12.5 28.5V22.5Z" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/>
-      <path d="M31.5 24.5H34.2C36.6 24.5 38.2 26.2 38.2 28.4C38.2 30.6 36.6 32.3 34.2 32.3H31.3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-      <path d="M9.5 41.2C15.5 43.2 29.5 43.2 36.5 40.6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-    </svg>
-    <!-- 2. Top-Right Roasted Coffee Bean -->
-    <svg class="ambient-icon float-b w-16 h-16 sm:w-20 sm:h-20 top-[14%] right-[2%]" style="animation-delay:-6s" viewBox="0 0 48 48" fill="none">
-      <ellipse cx="24" cy="24" rx="13" ry="18" transform="rotate(28 24 24)" stroke="currentColor" stroke-width="2.2"/>
-      <path d="M30 9.5C22 17 26 31 18 38.5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
-    </svg>
-    <!-- 3. Mid-Left Coffee Bean Pair -->
-    <svg class="ambient-icon float-c w-14 h-14 sm:w-18 sm:h-18 top-[46%] left-[2.5%]" style="animation-delay:-10s" viewBox="0 0 48 48" fill="none">
-      <ellipse cx="18" cy="22" rx="9" ry="13" transform="rotate(-22 18 22)" stroke="currentColor" stroke-width="2"/>
-      <path d="M14 11C19 18 17 26 22 33" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
-      <ellipse cx="32" cy="31" rx="7.5" ry="10.5" transform="rotate(35 32 31)" stroke="currentColor" stroke-width="1.8" opacity="0.8"/>
-      <path d="M36 22.5C31 27.5 33 34 28 39.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" opacity="0.8"/>
-    </svg>
-    <!-- 4. Mid-Right Location Pin + Steam -->
-    <svg class="ambient-icon float-a w-20 h-20 sm:w-24 sm:h-24 top-[48%] right-[1.8%]" style="animation-delay:-4s" viewBox="0 0 48 48" fill="none">
-      <path d="M24 42C24 42 36 31.2 36 21C36 14.37 30.63 9 24 9C17.37 9 12 14.37 12 21C12 31.2 24 42 24 42Z" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/>
-      <circle cx="24" cy="20.5" r="4.5" stroke="currentColor" stroke-width="2"/>
-      <path d="M18 43.5C21.5 44.5 26.5 44.5 30 43.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" opacity="0.7"/>
-    </svg>
-    <!-- 5. Bottom-Left Pour-Over Carafe -->
-    <svg class="ambient-icon float-b w-16 h-16 sm:w-20 sm:h-20 bottom-[12%] left-[3%]" style="animation-delay:-8s" viewBox="0 0 48 48" fill="none">
-      <path d="M17 14H31L27 22H21L17 14Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
-      <path d="M21 22L15 36C14.3 37.6 15.5 39.5 17.3 39.5H30.7C32.5 39.5 33.7 37.6 33 36L27 22" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
-      <path d="M24 7C22.5 9 25.5 10.5 24 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-      <path d="M17.5 33.5H30.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity="0.7"/>
-    </svg>
-    <!-- 6. Bottom-Right Java Coffee Cup -->
-    <svg class="ambient-icon float-c w-20 h-20 sm:w-24 sm:h-24 bottom-[9%] right-[2.5%]" style="animation-delay:-14s" viewBox="0 0 48 48" fill="none">
-      <path d="M21.5 18.5C18.5 15.2 25.5 12.2 22 8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-      <path d="M12.5 22.5H31.5V28.5C31.5 33.47 27.47 37.5 22.5 37.5H21.5C16.53 37.5 12.5 33.47 12.5 28.5V22.5Z" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/>
-      <path d="M31.5 24.5H34.2C36.6 24.5 38.2 26.2 38.2 28.4C38.2 30.6 36.6 32.3 34.2 32.3H31.3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-      <path d="M9.5 41.2C15.5 43.2 29.5 43.2 36.5 40.6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-    </svg>
-    <!-- 7. Subtle Center-Top Coffee Bean -->
-    <svg class="ambient-icon float-b hidden lg:block w-12 h-12 top-[28%] left-[12%]" style="animation-delay:-11s; opacity:0.095" viewBox="0 0 48 48" fill="none">
-      <ellipse cx="24" cy="24" rx="12" ry="17" transform="rotate(-35 24 24)" stroke="currentColor" stroke-width="2.2"/>
-      <path d="M17 11C25 19 23 29 31 37" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
-    </svg>
-    <!-- 8. Subtle Lower-Right Coffee Bean -->
-    <svg class="ambient-icon float-a hidden lg:block w-12 h-12 bottom-[26%] right-[11%]" style="animation-delay:-5s; opacity:0.095" viewBox="0 0 48 48" fill="none">
-      <ellipse cx="24" cy="24" rx="12" ry="17" transform="rotate(20 24 24)" stroke="currentColor" stroke-width="2.2"/>
-      <path d="M29 10C22 18 26 30 19 38" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
-    </svg>
-  </div>
+  <div id="topProgressBar"></div>
 
   <!-- Sticky Header -->
   <header class="sticky top-0 z-30 theme-header backdrop-blur-md border-b">
@@ -521,6 +438,24 @@
         </div>
       </button>
 
+
+      <!-- Desktop Minimalist Underline Nav -->
+      <nav id="desktopNav" class="hidden md:flex items-center gap-1 lg:gap-2" aria-label="Navigasi Utama">
+        <div id="navSlidingPill"></div>
+        <button data-tab="dashboard" class="nav-btn active whitespace-nowrap px-3 lg:px-3.5 text-xs font-semibold flex items-center gap-1.5">
+          <i data-lucide="layout-dashboard" class="w-3.5 h-3.5"></i> Dashboard
+        </button>
+        <button data-tab="input" class="nav-btn whitespace-nowrap px-3 lg:px-3.5 text-xs font-semibold flex items-center gap-1.5">
+          <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i> Data &amp; Kriteria
+        </button>
+        <button data-tab="steps" class="nav-btn whitespace-nowrap px-3 lg:px-3.5 text-xs font-semibold flex items-center gap-1.5">
+          <i data-lucide="calculator" class="w-3.5 h-3.5"></i> Detail Perhitungan
+        </button>
+        <button data-tab="sensitivity" class="nav-btn whitespace-nowrap px-3 lg:px-3.5 text-xs font-semibold flex items-center gap-1.5">
+          <i data-lucide="activity" class="w-3.5 h-3.5"></i> Simulasi Bobot
+        </button>
+      </nav>
+
       <!-- Actions -->
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
         <button id="btnThemeToggle" class="p-2 rounded-lg theme-subtle border theme-text hover:border-[#C67D3B] transition flex items-center justify-center" title="Ganti Tema Gelap / Terang" aria-label="Ganti Tema Gelap atau Terang">
@@ -534,9 +469,6 @@
         <button id="btnExportCsv" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#C67D3B] hover:bg-[#B26B2C] text-white transition flex items-center gap-1.5 shadow-sm" title="Unduh laporan lengkap TOPSIS ke Excel (.xlsx) bertema KopiRute">
           <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
           <span class="hidden sm:inline">Export Excel</span>
-        </button>
-        <button id="btnOpenSettings" class="p-2 rounded-lg theme-subtle border theme-text hover:border-[#C67D3B] transition flex items-center justify-center" title="Pengaturan Tampilan & Data" aria-label="Pengaturan">
-          <i data-lucide="settings" class="w-4 h-4 text-[#C67D3B]"></i>
         </button>
         <button id="btnMobileMenu" class="md:hidden p-2 rounded-lg theme-subtle border theme-text" aria-label="Buka Menu">
           <i data-lucide="menu" class="w-5 h-5"></i>
@@ -594,7 +526,7 @@
                 <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i> Kelola Data Lokasi
               </button>
               <button id="btnGoToSteps" class="px-4 py-2.5 rounded-xl glass-panel hover:bg-white/20 text-white text-xs font-semibold transition flex items-center gap-1.5">
-                <i data-lucide="calculator" class="w-3.5 h-3.5"></i> Lihat 7 Tahap Hitung
+                <i data-lucide="calculator" class="w-3.5 h-3.5"></i> Lihat 7 Tahap TOPSIS
               </button>
               <button id="btnRunAnalysis" class="px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-[#FAD7A0] text-xs font-semibold transition flex items-center gap-1.5 border border-[#FAD7A0]/30">
                 <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Hitung Ulang
@@ -944,7 +876,7 @@
   </main>
 
   <!-- Clean Production Footer -->
-  <footer class="relative z-10 border-t theme-border theme-header mt-8 md:pb-20">
+  <footer class="relative z-10 border-t theme-border theme-header mt-8">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-2 text-xs theme-text-muted">
       <span><strong class="theme-text">KopiRute Analytics</strong> · Sistem Pendukung Keputusan Lokasi Gerobak Kopi Keliling</span>
       <div class="flex items-center gap-3">
@@ -954,22 +886,6 @@
       </div>
     </div>
   </footer>
-  <!-- Desktop Floating Glass Dock -->
-  <nav id="desktopNav" class="hidden md:flex items-center gap-1" aria-label="Navigasi Utama">
-    <div id="navSlidingPill"></div>
-    <button data-tab="dashboard" class="nav-btn active whitespace-nowrap px-4 py-2 rounded-full text-xs font-semibold flex items-center gap-1.5">
-      <i data-lucide="layout-dashboard" class="w-3.5 h-3.5"></i> Dashboard
-    </button>
-    <button data-tab="input" class="nav-btn whitespace-nowrap px-4 py-2 rounded-full text-xs font-semibold flex items-center gap-1.5">
-      <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i> Data &amp; Kriteria
-    </button>
-    <button data-tab="steps" class="nav-btn whitespace-nowrap px-4 py-2 rounded-full text-xs font-semibold flex items-center gap-1.5">
-      <i data-lucide="calculator" class="w-3.5 h-3.5"></i> Detail Perhitungan
-    </button>
-    <button data-tab="sensitivity" class="nav-btn whitespace-nowrap px-4 py-2 rounded-full text-xs font-semibold flex items-center gap-1.5">
-      <i data-lucide="activity" class="w-3.5 h-3.5"></i> Simulasi Bobot
-    </button>
-  </nav>
 
   <!-- Modal Tentang Kami -->
   <div id="teamModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="teamModalTitle">
@@ -1094,109 +1010,22 @@
         <div class="p-3 rounded-xl theme-tint border text-[11px] theme-text-muted">
           <strong class="theme-text">Referensi Akademik:</strong> Hwang, C. L., &amp; Yoon, K. (1981). <em>Multiple Attribute Decision Making</em>. Springer. | Isyriyah et al. (2024), JTMI. | Zunanda et al. (2025), Jurnal AI &amp; SPK.
         </div>
+
+        <div class="p-3.5 rounded-xl theme-subtle border space-y-2">
+          <div class="font-bold theme-text text-xs flex items-center gap-1.5">
+            <i data-lucide="book-marked" class="w-3.5 h-3.5 text-[#C67D3B]"></i> Referensi Ilmiah Metode TOPSIS
+          </div>
+          <ul class="space-y-1.5 text-[11px] theme-text-sec leading-relaxed list-disc pl-4">
+            <li><strong>Hwang, C. L., &amp; Yoon, K. (1981).</strong> <em>Multiple Attribute Decision Making: Methods and Applications</em>. Springer-Verlag. <a href="https://doi.org/10.1007/978-3-642-48318-9" target="_blank" rel="noopener" class="text-[#C67D3B] hover:underline">DOI</a></li>
+            <li><strong>Isyriyah, L., Maulidi, R., &amp; Fandi, A. Z. S. A. (2024).</strong> SPK Penentuan Lokasi Usaha Kuliner Menggunakan AHP &amp; TOPSIS. <em>JTMI</em>, 10(2), 176–186. <a href="https://jurnal.unmer.ac.id/index.php/jtmi/article/view/14791" target="_blank" rel="noopener" class="text-[#C67D3B] hover:underline">OJS</a></li>
+            <li><strong>Murdani, &amp; Sayuthi, M. (2024).</strong> SPK Pemilihan Kafe untuk Ngopi dengan Metode TOPSIS. <em>Jurnal Informatika Logika (JIL)</em>, 1(1), 18–21. <a href="https://ejurnal.stmikmethodistbinjai.ac.id/jil/article/view/8" target="_blank" rel="noopener" class="text-[#C67D3B] hover:underline">OJS</a></li>
+            <li><strong>Muttaqin, et al. (2022).</strong> Pemilihan Lokasi Budidaya Rumput Laut Menggunakan Metode TOPSIS. <em>JISKA</em>, 7(2), 122–133. <a href="https://doi.org/10.14421/jiska.2022.7.2.122-133" target="_blank" rel="noopener" class="text-[#C67D3B] hover:underline">DOI</a></li>
+            <li><strong>Ini, R. (2022).</strong> SPK Pemilihan Lokasi Objek Wisata di Aceh Tengah Menggunakan Metode TOPSIS. <em>Jatilima</em>, 4(2), 92–97. <a href="https://doi.org/10.54209/jatilima.v4i02.329" target="_blank" rel="noopener" class="text-[#C67D3B] hover:underline">DOI</a></li>
+          </ul>
+        </div>
       </div>
       <div class="px-6 py-3 theme-tint border-t flex justify-end">
         <button id="btnOkGuide" class="px-4 py-2 rounded-xl bg-[#C67D3B] hover:bg-[#B26B2C] text-white text-xs font-bold transition">Mengerti, Tutup</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Settings Slide-Over Drawer -->
-  <div id="settingsDrawer" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex justify-end">
-    <div class="drawer-panel w-full max-w-sm h-full coffee-card rounded-none rounded-l-2xl flex flex-col justify-between overflow-hidden shadow-2xl">
-      <div>
-        <div class="px-5 py-4 border-b theme-border flex items-center justify-between">
-          <div class="flex items-center gap-2">
-            <i data-lucide="settings" class="w-4 h-4 text-[#C67D3B]"></i>
-            <h3 class="text-sm font-bold theme-text">Pengaturan Aplikasi</h3>
-          </div>
-          <button id="btnCloseSettings" class="p-1.5 rounded-lg theme-subtle theme-text-muted hover:theme-text" aria-label="Tutup Pengaturan">
-            <i data-lucide="x" class="w-4 h-4"></i>
-          </button>
-        </div>
-        <div class="p-5 space-y-5 text-xs overflow-y-auto max-h-[calc(100dvh-110px)]">
-          <!-- Tema -->
-          <div class="space-y-2">
-            <div class="font-bold theme-text uppercase tracking-wider text-[11px]">Tema Tampilan</div>
-            <div class="grid grid-cols-2 gap-2.5">
-              <button id="btnSetDark" type="button" class="p-3 rounded-xl border theme-border theme-tint hover:border-[#C67D3B] text-left space-y-1 transition">
-                <div class="flex items-center gap-1.5 font-bold theme-text"><i data-lucide="moon" class="w-3.5 h-3.5 text-[#E09349]"></i> Espresso Dark</div>
-                <div class="text-[11px] theme-text-muted">Kontras tajam & elegan</div>
-              </button>
-              <button id="btnSetLight" type="button" class="p-3 rounded-xl border theme-border theme-tint hover:border-[#C67D3B] text-left space-y-1 transition">
-                <div class="flex items-center gap-1.5 font-bold theme-text"><i data-lucide="sun" class="w-3.5 h-3.5 text-[#C67D3B]"></i> Creamy Latte</div>
-                <div class="text-[11px] theme-text-muted">Cerah & bersih untuk cetak</div>
-              </button>
-            </div>
-          </div>
-
-          <!-- Animasi Latar -->
-          <div class="space-y-2">
-            <div class="font-bold theme-text uppercase tracking-wider text-[11px]">Efek Latar Ambient</div>
-            <button id="btnToggleAmbient" type="button" class="w-full p-3 rounded-xl border theme-border theme-tint hover:border-[#C67D3B] flex items-center justify-between transition">
-              <div class="text-left">
-                <div class="font-bold theme-text flex items-center gap-1.5"><i data-lucide="sparkles" class="w-3.5 h-3.5 text-[#E09349]"></i> Animasi Ikon Kopi</div>
-                <div class="text-[11px] theme-text-muted">Ikon SVG mengambang halus di latar</div>
-              </div>
-              <span id="ambientStatusBadge" class="whitespace-nowrap shrink-0 text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 border border-emerald-500/30">Aktif</span>
-            </button>
-          </div>
-
-          <!-- Splash Intro -->
-          <div class="space-y-2">
-            <div class="font-bold theme-text uppercase tracking-wider text-[11px]">Animasi Pembuka (Splash)</div>
-            <div class="flex gap-2">
-              <button id="btnToggleSplash" type="button" class="flex-1 p-2.5 rounded-xl border theme-border theme-tint hover:border-[#C67D3B] flex items-center justify-between transition">
-                <span class="font-bold theme-text text-xs">Splash Awal</span>
-                <span id="splashStatusBadge" class="whitespace-nowrap shrink-0 text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 border border-emerald-500/30">Aktif</span>
-              </button>
-              <button id="btnReplaySplash" type="button" class="px-3 py-2.5 rounded-xl border theme-border theme-tint hover:border-[#C67D3B] theme-text text-xs font-semibold flex items-center gap-1.5 transition" title="Putar ulang animasi pembuka">
-                <i data-lucide="play" class="w-3.5 h-3.5 text-[#E09349]"></i> Putar
-              </button>
-            </div>
-          </div>
-
-          <!-- Presisi Desimal -->
-          <div class="space-y-2">
-            <div class="font-bold theme-text uppercase tracking-wider text-[11px]">Presisi Perhitungan TOPSIS</div>
-            <div class="grid grid-cols-2 gap-2">
-              <button data-prec="4" type="button" class="prec-opt px-3 py-2 rounded-xl border theme-border theme-subtle font-semibold theme-text transition">4 Desimal</button>
-              <button data-prec="6" type="button" class="prec-opt px-3 py-2 rounded-xl border border-[#C67D3B] bg-[#C67D3B]/15 font-bold text-[#E09349] transition">6 Desimal (Standar)</button>
-            </div>
-          </div>
-
-          <!-- Efek Konfeti -->
-          <div class="flex items-center justify-between p-3.5 rounded-xl theme-tint border">
-            <div>
-              <div class="font-bold theme-text">Efek Konfeti & Animasi</div>
-              <div class="text-[11px] theme-text-muted">Tampilkan selebrasi saat hitung ulang</div>
-            </div>
-            <button id="btnToggleConfetti" type="button" class="whitespace-nowrap shrink-0 px-3 py-1 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-500 border border-emerald-500/30">Aktif</button>
-          </div>
-
-          <!-- Manajemen Data -->
-          <div class="space-y-2 pt-2 border-t theme-border">
-            <div class="font-bold theme-text uppercase tracking-wider text-[11px]">Manajemen Data Lokal</div>
-            <div class="grid grid-cols-1 gap-2">
-              <button id="btnDrawerBackup" type="button" class="w-full px-3.5 py-2.5 rounded-xl theme-subtle border theme-text hover:border-[#C67D3B] font-semibold flex items-center justify-between transition">
-                <span>Unduh Backup Data (.JSON)</span>
-                <i data-lucide="save" class="w-3.5 h-3.5 text-[#C67D3B]"></i>
-              </button>
-              <button id="btnDrawerRestore" type="button" class="w-full px-3.5 py-2.5 rounded-xl theme-subtle border theme-text hover:border-[#C67D3B] font-semibold flex items-center justify-between transition">
-                <span>Muat File Skenario (.JSON)</span>
-                <i data-lucide="upload" class="w-3.5 h-3.5 text-[#C67D3B]"></i>
-              </button>
-              <button id="btnDrawerReset" type="button" class="w-full px-3.5 py-2.5 rounded-xl bg-rose-500/10 border border-rose-500/25 text-rose-500 hover:bg-rose-500/20 font-semibold flex items-center justify-between transition">
-                <span>Reset ke Data Simulasi Awal</span>
-                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="px-5 py-3.5 border-t theme-border theme-tint text-[11px] theme-text-muted flex items-center justify-between">
-        <span>KopiRute Analytics v2.0</span>
-        <span class="text-emerald-500 font-semibold">PWA Ready</span>
       </div>
     </div>
   </div>
@@ -1303,7 +1132,7 @@
       requestAnimationFrame(step);
     }
 
-    let confettiEnabled = true;
+    let confettiEnabled = false;
     function triggerSubtleConfetti() {
       if (confettiEnabled && typeof window.confetti === 'function') {
         window.confetti({
@@ -2644,155 +2473,12 @@
     });
 
     // Settings Drawer Controls
-    const settingsDrawer = document.getElementById('settingsDrawer');
-    function openSettings() {
-      settingsDrawer.classList.remove('hidden');
-      requestAnimationFrame(() => settingsDrawer.classList.add('drawer-open'));
-      if (window.lucide) lucide.createIcons();
-    }
-    function closeSettings() {
-      settingsDrawer.classList.remove('drawer-open');
-      setTimeout(() => settingsDrawer.classList.add('hidden'), 280);
-    }
-    document.getElementById('btnOpenSettings').addEventListener('click', openSettings);
-    document.getElementById('btnCloseSettings').addEventListener('click', closeSettings);
-    settingsDrawer.addEventListener('click', (e) => { if (e.target === settingsDrawer) closeSettings(); });
-
-    // Splash Intro Controller
-    const SPLASH_KEY = 'kopirute_splash_v1';
-    let splashEnabled = true;
-    try {
-      if (localStorage.getItem(SPLASH_KEY) === '0') splashEnabled = false;
-    } catch (_) {}
-
-    let splashTimer = null;
-    function dismissSplash(triggerAnim = true) {
-      const el = document.getElementById('splashScreen');
-      if (!el || el.classList.contains('splash-done')) return;
-      if (splashTimer) { clearTimeout(splashTimer); splashTimer = null; }
-      el.classList.add('splash-done');
-      if (triggerAnim) {
-        setTimeout(() => { try { renderAll(true); } catch (_) {} }, 120);
-      }
-    }
-    function playSplashIntro() {
-      const el = document.getElementById('splashScreen');
-      if (!el) return;
-      if (splashTimer) clearTimeout(splashTimer);
-      // Reset progress bar animation cleanly
-      const bar = document.getElementById('splashBarFill');
-      if (bar) {
-        bar.classList.remove('splash-bar-fill');
-        void bar.offsetWidth;
-        bar.classList.add('splash-bar-fill');
-      }
-      // Restart logo, steam, and text animations cleanly
-      el.querySelectorAll('.splash-logo-wrap, .splash-text-wrap, .splash-steam').forEach(node => {
-        node.style.animation = 'none';
-        void node.offsetWidth;
-        node.style.animation = '';
-      });
-      el.classList.remove('splash-done');
-      splashTimer = setTimeout(() => dismissSplash(true), 2700);
-    }
-    function updateSplashBadge() {
-      const badge = document.getElementById('splashStatusBadge');
-      if (!badge) return;
-      badge.textContent = splashEnabled ? 'Aktif' : 'Nonaktif';
-      badge.className = splashEnabled
-        ? 'whitespace-nowrap shrink-0 text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 border border-emerald-500/30'
-        : 'whitespace-nowrap shrink-0 text-[10px] font-bold uppercase px-2 py-0.5 rounded-full theme-subtle theme-text-muted border theme-border';
-    }
-    updateSplashBadge();
-
-    const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (splashEnabled && !prefersReduced) {
-      splashTimer = setTimeout(() => dismissSplash(true), 2700);
-    } else {
-      const el = document.getElementById('splashScreen');
-      if (el) el.classList.add('splash-done');
-    }
-    document.getElementById('btnToggleSplash').addEventListener('click', () => {
-      splashEnabled = !splashEnabled;
-      try { localStorage.setItem(SPLASH_KEY, splashEnabled ? '1' : '0'); } catch (_) {}
-      updateSplashBadge();
-      showToast(splashEnabled ? 'Animasi splash awal diaktifkan' : 'Animasi splash awal dinonaktifkan', 'info');
-    });
-    document.getElementById('btnReplaySplash').addEventListener('click', () => {
-      const drawer = document.getElementById('settingsDrawer');
-      if (drawer) drawer.classList.add('hidden');
-      playSplashIntro();
-    });
-
-    // Ambient Floating Coffee Icons Toggle
-    const AMBIENT_KEY = 'kopirute_ambient_v1';
-    function applyAmbientSetting(enabled) {
-      const layer = document.getElementById('ambientCoffeeBg');
-      const badge = document.getElementById('ambientStatusBadge');
-      if (layer) layer.classList.toggle('ambient-hidden', !enabled);
-      if (badge) {
-        badge.textContent = enabled ? 'Aktif' : 'Nonaktif';
-        badge.className = enabled
-          ? 'whitespace-nowrap shrink-0 text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 border border-emerald-500/30'
-          : 'whitespace-nowrap shrink-0 text-[10px] font-bold uppercase px-2 py-0.5 rounded-full theme-subtle theme-text-muted border theme-border';
-      }
-      try { localStorage.setItem(AMBIENT_KEY, enabled ? '1' : '0'); } catch (_) {}
-    }
-    let ambientEnabled = true;
-    try {
-      const savedAmb = localStorage.getItem(AMBIENT_KEY);
-      if (savedAmb === '0') ambientEnabled = false;
-    } catch (_) {}
-    applyAmbientSetting(ambientEnabled);
-    document.getElementById('btnToggleAmbient').addEventListener('click', () => {
-      ambientEnabled = !ambientEnabled;
-      applyAmbientSetting(ambientEnabled);
-      showToast(ambientEnabled ? 'Animasi ikon kopi latar diaktifkan' : 'Animasi latar dinonaktifkan', 'info');
-    });
-
-    document.getElementById('btnSetDark').addEventListener('click', () => { applyTheme(true, true); showToast('Tema Espresso Dark aktif.'); });
-    document.getElementById('btnSetLight').addEventListener('click', () => { applyTheme(false, true); showToast('Tema Creamy Latte aktif.'); });
-
-    document.querySelectorAll('.prec-opt').forEach(btn => {
-      btn.addEventListener('click', () => {
-        precision = Number(btn.dataset.prec) || 6;
-        document.getElementById('precisionSelect').value = String(precision);
-        document.querySelectorAll('.prec-opt').forEach(b => {
-          const active = b === btn;
-          b.className = active
-            ? 'prec-opt px-3 py-2 rounded-xl border border-[#C67D3B] bg-[#C67D3B]/15 font-bold text-[#E09349] transition'
-            : 'prec-opt px-3 py-2 rounded-xl border theme-border theme-subtle font-semibold theme-text transition';
-        });
-        renderAll(false);
-        showToast(`Presisi diatur ke ${precision} desimal.`);
-      });
-    });
-
-    document.getElementById('btnToggleConfetti').addEventListener('click', (e) => {
-      confettiEnabled = !confettiEnabled;
-      e.target.textContent = confettiEnabled ? 'Aktif' : 'Minimal';
-      e.target.className = confettiEnabled
-        ? 'px-3 py-1 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-500 border border-emerald-500/30'
-        : 'px-3 py-1 rounded-full text-[11px] font-bold theme-subtle theme-text-muted border theme-border';
-      showToast(confettiEnabled ? 'Efek konfeti diaktifkan.' : 'Mode animasi minimal aktif.');
-    });
-
-    document.getElementById('btnDrawerBackup').addEventListener('click', () => document.getElementById('btnBackupJson').click());
-    document.getElementById('btnDrawerRestore').addEventListener('click', () => document.getElementById('btnRestoreJson').click());
-    document.getElementById('btnDrawerReset').addEventListener('click', () => {
-      document.getElementById('btnResetDefault').click();
-      closeSettings();
-    });
-
     // Initial boot (safe for mobile & deferred icons)
     try {
       applyTheme(isDark, false);
       renderAll(true);
       flashProgressBar();
-    } catch (e) {
-      const sp = document.getElementById('splashScreen');
-      if (sp) sp.classList.add('splash-done');
-    }
+    } catch (e) {}
     window.addEventListener('DOMContentLoaded', () => {
       if (window.lucide) lucide.createIcons();
     });
