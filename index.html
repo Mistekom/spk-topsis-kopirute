@@ -476,9 +476,9 @@
       .coffee-card { box-shadow: none !important; break-inside: avoid; }
     }
   </style>
-  <link rel="manifest" href="./manifest.json?v=22" />
+  <link rel="manifest" href="./manifest.json?v=23" />
   <meta name="theme-color" content="#120D0A" />
-  <link rel="apple-touch-icon" href="./icon-192.png?v=22" />
+  <link rel="apple-touch-icon" href="./icon-192.png?v=23" />
 </head>
 <body class="min-h-screen flex flex-col">
   <!-- Splash Screen Intro -->
@@ -2657,6 +2657,93 @@ if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   });
 }
+</script>
+
+  <!-- Floating PWA Install Notification Banner -->
+  <div id="pwaInstallBanner" class="hidden print:hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-[90] w-[calc(100%-1.5rem)] max-w-md rounded-2xl p-3.5 transition-all duration-300 opacity-0 translate-y-4" style="background: var(--bg-surface); border: 1px solid var(--border-color); box-shadow: 0 18px 42px rgba(0,0,0,0.28);" role="dialog" aria-live="polite" aria-label="Instal Aplikasi">
+    <div class="flex items-center gap-3">
+      <img src="./icon-192.png?v=23" alt="Pasang KopiRute di Perangkat" class="w-11 h-11 rounded-xl shrink-0 object-cover border" style="border-color: var(--border-color);" />
+      <div class="min-w-0 flex-1">
+        <div class="text-sm font-bold leading-tight truncate" style="color: var(--text-primary);">Pasang KopiRute di Perangkat</div>
+        <div id="pwaInstallSub" class="text-xs leading-snug mt-0.5" style="color: var(--text-muted);">Akses cepat dari layar utama & bisa dipakai offline.</div>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btnPwaInstallNow" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-white transition-transform active:scale-95 cursor-pointer" style="background: #9E5218;" onmouseover="this.style.background='#B8611E'" onmouseout="this.style.background='#9E5218'">Instal</button>
+        <button id="btnPwaInstallClose" type="button" class="w-8 h-8 rounded-xl flex items-center justify-center text-sm font-semibold transition-colors cursor-pointer" style="color: var(--text-muted); background: var(--bg-subtle);" aria-label="Tutup">&times;</button>
+      </div>
+    </div>
+  </div>
+<script>
+(function() {
+  const DISMISS_KEY = 'pwa_install_dismissed_kopirute';
+  const banner = document.getElementById('pwaInstallBanner');
+  const btnInstall = document.getElementById('btnPwaInstallNow');
+  const btnClose = document.getElementById('btnPwaInstallClose');
+  const subEl = document.getElementById('pwaInstallSub');
+  if (!banner || !btnInstall || !btnClose) return;
+
+  const isStandalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+  if (isStandalone) return;
+
+  let deferredPrompt = null;
+  let showTimer = null;
+  const loadTime = Date.now();
+
+  function showBanner() {
+    if (sessionStorage.getItem(DISMISS_KEY) === '1') return;
+    banner.classList.remove('hidden');
+    requestAnimationFrame(() => {
+      banner.classList.remove('opacity-0', 'translate-y-4');
+      banner.classList.add('opacity-100', 'translate-y-0');
+    });
+  }
+
+  function hideBanner(remember) {
+    if (remember) sessionStorage.setItem(DISMISS_KEY, '1');
+    banner.classList.add('opacity-0', 'translate-y-4');
+    banner.classList.remove('opacity-100', 'translate-y-0');
+    setTimeout(() => banner.classList.add('hidden'), 280);
+  }
+
+  window.addEventListener('beforeinstallprompt', function(e) {
+    e.preventDefault();
+    deferredPrompt = e;
+    const elapsed = Date.now() - loadTime;
+    const delay = Math.max(0, 2300 - elapsed);
+    clearTimeout(showTimer);
+    showTimer = setTimeout(showBanner, delay);
+  });
+
+  btnInstall.addEventListener('click', async function() {
+    if (!deferredPrompt) {
+      hideBanner(true);
+      return;
+    }
+    deferredPrompt.prompt();
+    try {
+      await deferredPrompt.userChoice;
+    } catch (err) {}
+    deferredPrompt = null;
+    hideBanner(true);
+  });
+
+  btnClose.addEventListener('click', function() {
+    hideBanner(true);
+  });
+
+  window.addEventListener('appinstalled', function() {
+    deferredPrompt = null;
+    hideBanner(true);
+  });
+
+  // iOS Safari hint (does not fire beforeinstallprompt)
+  const isIos = /iPhone|iPad|iPod/i.test(navigator.userAgent) && !window.MSStream;
+  if (isIos && !isStandalone) {
+    if (subEl) subEl.textContent = 'Ketuk Bagikan lalu "Tambahkan ke Layar Utama"';
+    btnInstall.textContent = 'Oke';
+    showTimer = setTimeout(showBanner, 2500);
+  }
+})();
 </script>
 </body>
 </html>
